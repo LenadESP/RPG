@@ -8,8 +8,8 @@
 static void level_load(Level *level, const LevelDef *def){
     map_load(&level->map, def->layers, def->layer_count, def->layer_cut, def->collision_path);
 
-    level->pixel_w = level->map.w * TILE_SIZE;
-    level->pixel_h = level->map.h * TILE_SIZE;
+    level->pixel_w = level->map.width * TILE_SIZE;
+    level->pixel_h = level->map.height * TILE_SIZE;
     level->music = def->music;
 
     text_bank_load(&level->text, def->text_path);

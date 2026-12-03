@@ -22,13 +22,17 @@ static void axis_tile_range(float start, float length, int tile_count, int *firs
     *last_tile = last;
 }
 
-void map_load(Map *map, const LayerDef *defs, int count, int lay_cut, const char *collision_path){
-    
+void map_load(Map *map, const LayerDef *defs, int count, int layer_cut, const char *collision_path){
+
     map->layers = malloc(count * sizeof(Layer));
+    if (map->layers == NULL) {
+        TraceLog(LOG_FATAL, "Error allocating memory for the layer. wtf, how u got here dude");
+        return;
+    }
 
-    map->layer_cut = lay_cut;
+    map->layer_cut = layer_cut;
 
-    int *parsed_text = NULL;
+    int *tiles = NULL;
     int width = 0;
     int height = 0;
 
@@ -36,26 +40,19 @@ void map_load(Map *map, const LayerDef *defs, int count, int lay_cut, const char
         char *text = LoadFileText(defs[i].path);
 
         if(text != NULL){
-            parsed_text = parse_csv(text, &width, &height);
+            tiles = parse_csv(text, &width, &height);
             UnloadFileText(text);
 
-            if(parsed_text != NULL){
+            if(tiles != NULL){
 
-                if(map->layers != NULL){
-                    map->layers[i].tiles = parsed_text;
-                    map->layers[i].tex = defs[i].tex;
+                map->layers[i].tiles = tiles;
+                map->layers[i].texture = defs[i].texture;
 
-                    map->w = width;
-                    map->h = height;
+                map->width = width;
+                map->height = height;
 
-                    //same as before
-                    map->layer_amount = i+1;
+                map->layer_amount = i+1;
 
-                } else {
-                    free(parsed_text);
-                    TraceLog(LOG_FATAL, "Error allocating memory for the layer. wtf, how u got here dude");
-                    break;
-                }
             } else {
                 TraceLog(LOG_FATAL, "Error loading the map, map parsing is NULL");
                 break;
@@ -84,66 +81,78 @@ void map_load(Map *map, const LayerDef *defs, int count, int lay_cut, const char
 }
 
 void map_unload(Map *map){
-    //If there's layers:
     for(int i = 0; i < map->layer_amount; i++){
         free(map->layers[i].tiles);
     }
-    
-    //Then we free the layers, set the pointer to NULL, and reset all values
+
     free(map->layers);
     free(map->collision);
     map->layers = NULL;
     map->collision = NULL;
 
-    map->w = 0;
-    map->h = 0;
+    map->width = 0;
+    map->height = 0;
 
     map->layer_amount = 0;
 }
 
-void map_draw(const Map *map, int first, int last, Rectangle view){
+static void draw_tiles(const Map *map, const int *tiles, TextureId texture_id, Rectangle view, Color tint){
     int first_x, last_x, first_y, last_y;
-    axis_tile_range(view.x, view.width, map->w, &first_x, &last_x);
-    axis_tile_range(view.y, view.height, map->h, &first_y, &last_y);
+    axis_tile_range(view.x, view.width, map->width, &first_x, &last_x);
+    axis_tile_range(view.y, view.height, map->height, &first_y, &last_y);
 
-    for (int l = first; l < last; l++) {
+    TextureAsset asset = texture_get(texture_id);
 
-        const Layer *layer = &map->layers[l];
-        TextureAsset asset = texture_get(layer->tex);
+    for (int y = first_y; y <= last_y; y++) {
+        for (int x = first_x; x <= last_x; x++) {
 
-        for (int y = first_y; y <= last_y; y++) {
-            for (int x = first_x; x <= last_x; x++) {
+            int tile_index = tiles[y * map->width + x];
 
-                int n = layer->tiles[y * map->w + x];
-
-                // Tiled writes -1 for cells that were never painted.
-                if (n < 0) continue;
-
-                // Where this tile lives inside the tileset image.
-                Rectangle source = {
-                    (float)((n % asset.columns) * TILE_SIZE),
-                    (float)((n / asset.columns) * TILE_SIZE),
-                    (float)TILE_SIZE,
-                    (float)TILE_SIZE
-                };
-
-                // Where it goes in the world.
-                Vector2 position = {
-                    (float)(x * TILE_SIZE),
-                    (float)(y * TILE_SIZE)
-                };
-
-                DrawTextureRec(asset.texture, source, position, WHITE);
+            // Tiled writes -1 for cells that were never painted.
+            if (tile_index < 0) {
+                continue;
             }
+
+            // Where this tile lives inside the tileset image.
+            Rectangle source = {
+                (float)((tile_index % asset.columns) * TILE_SIZE),
+                (float)((tile_index / asset.columns) * TILE_SIZE),
+                (float)TILE_SIZE,
+                (float)TILE_SIZE
+            };
+
+            // Where it goes in the world.
+            Vector2 position = {
+                (float)(x * TILE_SIZE),
+                (float)(y * TILE_SIZE)
+            };
+
+            DrawTextureRec(asset.texture, source, position, tint);
         }
     }
+}
+
+void map_draw(const Map *map, int first, int end_layer, Rectangle view){
+    for (int layer_index = first; layer_index < end_layer; layer_index++) {
+        const Layer *layer = &map->layers[layer_index];
+        draw_tiles(map, layer->tiles, layer->texture, view, WHITE);
+    }
+}
+
+//Debug only: the collision cells drawn see-through over the map
+void map_draw_collision(const Map *map, Rectangle view){
+    draw_tiles(map, map->collision, TEX_TILESET_COLLISIONS, view, Fade(WHITE, 0.4f));
 }
 
 /* Anything outside the map counts as solid, so the player cannot walk
    off the edge and we do not need border barriers. */
 bool map_is_solid(const Map *map, int tile_x, int tile_y){
-    if (tile_x < 0 || tile_x >= map->w) return true;
-    if (tile_y < 0 || tile_y >= map->h) return true;
+    if (tile_x < 0 || tile_x >= map->width) {
+        return true;
+    }
+    if (tile_y < 0 || tile_y >= map->height) {
+        return true;
+    }
 
-    return map->collision[tile_y * map->w + tile_x] >= 0;
+    return map->collision[tile_y * map->width + tile_x] >= 0;
 }

@@ -9,7 +9,7 @@
 CanvasTransform canvas_get_transform(void){
     float scale_x = (float)GetScreenWidth()  / CANVAS_WIDTH;
     float scale_y = (float)GetScreenHeight() / CANVAS_HEIGHT;
-    float scale   = (scale_x < scale_y) ? scale_x : scale_y; //operador ternario, elige el menor.
+    float scale   = (scale_x < scale_y) ? scale_x : scale_y;
 
     CanvasTransform transform = {
         .scale    = scale,
@@ -51,17 +51,21 @@ void draw_glitched(TextureId id, Rectangle area, float alpha, float amount,
     //Each boundary comes from its own division so the strips tile exactly.
     //A gap here would still show at the end, when it must look like one draw
     for (int i = 0; i < LOADING_STRIPS; i++) {
-        float sy0 = asset.frame_h * (float)i       / LOADING_STRIPS;
-        float sy1 = asset.frame_h * (float)(i + 1) / LOADING_STRIPS;
-        float dy0 = area.y + area.height * (float)i       / LOADING_STRIPS;
-        float dy1 = area.y + area.height * (float)(i + 1) / LOADING_STRIPS;
+        float source_top = asset.frame_h * (float)i       / LOADING_STRIPS;
+        float source_bottom = asset.frame_h * (float)(i + 1) / LOADING_STRIPS;
+        float dest_top = area.y + area.height * (float)i       / LOADING_STRIPS;
+        float dest_bottom = area.y + area.height * (float)(i + 1) / LOADING_STRIPS;
 
         //Cubed so most strips barely move and the odd one flies off
-        float u  = ((float)rand() / RAND_MAX) * 2.0f - 1.0f;
-        float dx = (((float)rand() / RAND_MAX) < 0.55f) ? u * u * u * amount : 0.0f;
+        float random_shift = ((float)rand() / RAND_MAX) * 2.0f - 1.0f;
+        float strip_roll = (float)rand() / RAND_MAX;
+        float shift_x = 0.0f;
+        if (strip_roll < 0.55f) {
+            shift_x = random_shift * random_shift * random_shift * amount;
+        }
 
-        Rectangle src = {0, sy0, asset.frame_w, sy1 - sy0};
-        Rectangle dst = {area.x + dx, dy0, area.width, dy1 - dy0};
+        Rectangle src = {0, source_top, asset.frame_w, source_bottom - source_top};
+        Rectangle dst = {area.x + shift_x, dest_top, area.width, dest_bottom - dest_top};
 
         DrawTexturePro(asset.texture, src,
                        canvas_to_screen(dst, transform),

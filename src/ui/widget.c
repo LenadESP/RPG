@@ -6,7 +6,7 @@
 
 #include "raylib.h"
 #include <stdbool.h>
-#include <stdlib.h>
+#include <stddef.h>
 
 //The text of each dropdown option, in the same order as the setting's values
 static const TextId dropdown_options[SETTING_COUNT][DROPDOWN_OPTION_COUNT] = {
@@ -33,8 +33,12 @@ static void slider_draw(const CanvasWidget *widget, Vector2 mouse_canvas, bool c
     if (dragged_slider_setting == (int)widget->setting) {
         float value = (mouse_canvas.x - area.x - SLIDER_TRACK_BORDER) / inner_width * 100.0f;
 
-        if (value < 0.0f) value = 0.0f;
-        if (value > 100.0f) value = 100.0f;
+        if (value < 0.0f) {
+            value = 0.0f;
+        }
+        if (value > 100.0f) {
+            value = 100.0f;
+        }
 
         settings_set_pending(widget->setting, (int)(value + 0.5f));
     }
@@ -58,7 +62,7 @@ static void checkbox_draw(const CanvasWidget *widget, Vector2 mouse_canvas, bool
     bool checked = settings_get_pending(widget->setting);
 
     if (clicked && CheckCollisionPointRec(mouse_canvas, area)) {
-        play_sound(SOUND_UI_ACCEPT, 0.4f);
+        play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
         checked = !checked;
         settings_set_pending(widget->setting, checked);
     }
@@ -81,7 +85,7 @@ static void dropdown_draw(const CanvasWidget *widget, Vector2 mouse_canvas, bool
     bool hovered = CheckCollisionPointRec(mouse_canvas, area);
 
     if (clicked && hovered) {
-        play_sound(SOUND_UI_ACCEPT, 0.4f);
+        play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
         open_dropdown_setting = widget->setting;
     }
 
@@ -137,7 +141,7 @@ static void radio_draw(const CanvasWidget *widget, Vector2 mouse_canvas, bool cl
     Rectangle area = widget->area;
 
     if (clicked && CheckCollisionPointRec(mouse_canvas, area)) {
-        play_sound(SOUND_UI_ACCEPT, 0.4f);
+        play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
         settings_set_pending(widget->setting, widget->option);
     }
 
@@ -152,7 +156,10 @@ static void radio_draw(const CanvasWidget *widget, Vector2 mouse_canvas, bool cl
 
 //Raylib has no names for its keys, so only the usual ones get a name
 static const char *key_name(int key){
-    if ((key >= KEY_A && key <= KEY_Z) || (key >= KEY_ZERO && key <= KEY_NINE)) {
+    bool is_letter = (key >= KEY_A && key <= KEY_Z);
+    bool is_digit = (key >= KEY_ZERO && key <= KEY_NINE);
+
+    if (is_letter || is_digit) {
         return TextFormat("%c", key);
     }
 
@@ -182,7 +189,7 @@ static void key_draw(const CanvasWidget *widget, Vector2 mouse_canvas, bool clic
     bool hovered = CheckCollisionPointRec(mouse_canvas, area);
 
     if (clicked && hovered) {
-        play_sound(SOUND_UI_ACCEPT, 0.4f);
+        play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
         waiting_key_setting = widget->setting;
 
         //Throw away keys already pressed this frame so they don't count as the new one
@@ -255,7 +262,7 @@ void canvas_draw_widgets(const CanvasWidget *widgets, int count, Vector2 mouse_c
         if (open_dropdown != NULL) {
             for (int option = 0; option < DROPDOWN_OPTION_COUNT; option++) {
                 if (CheckCollisionPointRec(mouse_canvas, dropdown_option_area(open_dropdown, option))) {
-                    play_sound(SOUND_UI_ACCEPT, 0.4f);
+                    play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
                     settings_set_pending(open_dropdown->setting, option);
                 }
             }

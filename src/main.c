@@ -8,7 +8,6 @@
 #include "texture.h"
 #include "level.h"
 #include "conversation.h"
-#include "collision.h"
 #include "sound.h"
 #include "music.h"
 #include "text.h"
@@ -35,8 +34,8 @@ static void set_conversation(void);
 //NOTICE: close game and game shutdown are NOT the same. close game just sends the closing signal, and game shutdown handles the actual logic.
 
 static double accumulator = 0.0;
-static double lastTime = 0.0;
-static bool shouldCloseGame = false;
+static double last_time = 0.0;
+static bool should_close_game = false;
 
 //Counts the game ticks, shown by the debug overlay
 static unsigned long long tick_count = 0;
@@ -50,7 +49,7 @@ typedef enum {
         GAME_CONVERSATION
 } GameState;
 
-//Set the initial screen state to be the menu
+//The game starts on the loading screen
 static GameState game_state = GAME_LOADING;
 
 //Settings opens from the menu or the pause, and closing goes back there
@@ -60,23 +59,18 @@ static GameState state_before_settings = GAME_MENU;
 static Level level = {0};
 
 int main(void) {
-    //Initialize some variables
     PlayerInput player_input = {0};
     UIInput ui_input = {0};
 
     bool debug = false;
 
-    //Define entities array
     Entity entities[MAX_ENTITIES] = {0};
 
-    //Initialize and create player alias
     entities[0] = player_init();
     Entity *player = &entities[0];
 
-    //Accumulator
-    const float TICK_DURATION = 1.0 / TICK_RATE;
+    const float tick_duration = 1.0 / TICK_RATE;
 
-    //camera logic
     Camera2D camera = {0};
 
     //Start window
@@ -99,9 +93,9 @@ int main(void) {
     level_start(&level, player);
 
     //Reset timer
-    lastTime = GetTime();
+    last_time = GetTime();
 
-    while (!WindowShouldClose() && !shouldCloseGame) {
+    while (!WindowShouldClose() && !should_close_game) {
         input_poll_player(&player_input);
         input_poll_ui(&ui_input);
 
@@ -111,60 +105,69 @@ int main(void) {
         }
 
         //fullscreen handler
-        if (ui_input.fullscreen){settings_toggle_fullscreen();}
+        if (ui_input.fullscreen) {
+            settings_toggle_fullscreen();
+        }
 
         //Activate debug mode
-        if (ui_input.debug_mode){debug = !debug;}
+        if (ui_input.debug_mode) {
+            debug = !debug;
+        }
 
         if(ui_input.skip_loading && game_state == GAME_LOADING){
             set_menu();
         }
 
         //Game pause
-        if (ui_input.pause_game && game_state == GAME_PLAYING){
-            set_paused();
-        
-        } else if (ui_input.pause_game && game_state == GAME_PAUSED){
-            set_playing();
+        if (ui_input.pause_game) {
+            if (game_state == GAME_PLAYING) {
+                set_paused();
+            } else if (game_state == GAME_PAUSED) {
+                set_playing();
+            } else if (game_state == GAME_SETTINGS) {
+                close_settings();
+            }
+        }
 
-        } else if (ui_input.pause_game && game_state == GAME_SETTINGS){
-            close_settings();
+        if (game_state == GAME_CONVERSATION){
+            conversation_click(&level.conversation, canvas_get_transform());
         }
 
         //Interact: standing by a sign starts its conversation, and the next press moves it on.
         //else if, so the press that opens a conversation does not also advance it
-        if (ui_input.interact && game_state == GAME_PLAYING){
-            const ConversationDef *conversation_def = level_interactable_at(&level, level_interact_reach(player));
+        if (ui_input.interact) {
+            if (game_state == GAME_PLAYING) {
+                const ConversationDef *conversation_def = level_interactable_at(&level, level_interact_reach(player));
 
-            if (conversation_def != NULL){
-                conversation_start(&level.conversation, conversation_def, &level.text);
-                set_conversation();
-            }
+                if (conversation_def != NULL) {
+                    conversation_start(&level.conversation, conversation_def, &level.text);
+                    set_conversation();
+                }
 
-        } else if (ui_input.interact && game_state == GAME_CONVERSATION){
-            conversation_advance(&level.conversation);
+            } else if (game_state == GAME_CONVERSATION) {
+                conversation_interact(&level.conversation);
 
-            if (!conversation_active(&level.conversation)){
-                set_playing();
+                if (!conversation_active(&level.conversation)) {
+                    set_playing();
+                }
             }
         }
 
-        //Accumulator's logic
         double currentTime = GetTime();
-        double delta = currentTime - lastTime;
+        double delta = currentTime - last_time;
 
         if (delta > MAX_FRAMETIME){
             delta = MAX_FRAMETIME;
         }
 
         accumulator += delta;
-        lastTime = currentTime;
+        last_time = currentTime;
 
         if(game_state == GAME_PLAYING){
-            while (accumulator >= TICK_DURATION) {
-                player_update(player, player_input, TICK_DURATION, entities, MAX_ENTITIES, &level.map);
+            while (accumulator >= tick_duration) {
+                player_update(player, player_input, tick_duration, entities, MAX_ENTITIES, &level.map);
                 tick_count++;
-                accumulator -= TICK_DURATION;
+                accumulator -= tick_duration;
             }
 
             for (int i = 0; i < MAX_ENTITIES; i++) {
@@ -172,6 +175,10 @@ int main(void) {
                     animation_update(&entities[i], GetFrameTime());
                 }
             }
+        }
+
+        if (game_state == GAME_CONVERSATION){
+            conversation_update(&level.conversation, (float)delta, settings_get(SETTING_TEXT_SPEED), settings_get(SETTING_AUTOREAD));
         }
 
         music_update();
@@ -248,31 +255,31 @@ void game_shutdown(void){
 }
 
 void close_game(void){
-    shouldCloseGame = true;
+    should_close_game = true;
 }
 
 void set_playing(void){
-    lastTime = GetTime();
+    last_time = GetTime();
     accumulator = 0;
     game_state = GAME_PLAYING;
     music_play(level.music, MUSIC_FADE_SECONDS);
     music_duck(false);
 }
 void set_paused(void){
-    lastTime = GetTime();
+    last_time = GetTime();
     accumulator = 0;
     game_state = GAME_PAUSED;
     music_duck(true);
 }
 void set_menu(void){
-    lastTime = GetTime();
+    last_time = GetTime();
     accumulator = 0;
     game_state = GAME_MENU;
     music_play(MUSIC_MENU, MUSIC_FADE_SECONDS);
     music_duck(false);
 }
 void set_conversation(void){
-    lastTime = GetTime();
+    last_time = GetTime();
     accumulator = 0;
     game_state = GAME_CONVERSATION;
 }

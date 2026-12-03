@@ -4,6 +4,8 @@
 #include "raylib.h"
 #include "transform.h"
 
+#include <stdbool.h>
+
 //If there's no translation, LANG_ES is the text
 typedef enum {
     LANG_ES,
@@ -28,13 +30,14 @@ typedef enum {
     TXT_APPLY,
     TXT_CANCEL,
     TXT_RESET,
-    TXT_SHOW_HINTS,
     TXT_YES,
     TXT_NO,
     TXT_TEXT_SPEED,
     TXT_SLOW,
     TXT_NORMAL,
     TXT_FAST,
+    TXT_AUTOREAD,
+    TXT_AUTOREAD_BUTTON,
     TXT_DISPLAY_MODE,
     TXT_WINDOWED,
     TXT_FULLSCREEN,
@@ -71,6 +74,7 @@ typedef enum {
     TEXT_VALUE,
     TEXT_MUTED,
     TEXT_CONFLICT,
+    TEXT_DIALOGUE,
     TEXT_STYLE_COUNT
 } TextStyle;
 

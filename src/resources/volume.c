@@ -25,8 +25,8 @@ float get_channel_volume(ChannelId channel) {
     return volumes[channel];
 }
 
-void set_channel_volume(ChannelId channel, float slider) {
-    float amplitude = slider_to_amplitude(slider);
+void set_channel_volume(ChannelId channel, float volume) {
+    float amplitude = slider_to_amplitude(volume);
 
     volumes[channel] = amplitude;
 

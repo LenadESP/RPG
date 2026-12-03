@@ -12,13 +12,14 @@ TXT_LANGUAGE;Idioma;Language;Hizkuntza
 TXT_APPLY;Aplicar;Apply;Aplikatu
 TXT_CANCEL;Cancelar;Cancel;Utzi
 TXT_RESET;Restablecer;Reset defaults;Lehenetsi
-TXT_SHOW_HINTS;Mostrar ayudas;Show hints;Laguntzak erakutsi
 TXT_YES;Sí;On;Bai
 TXT_NO;No;Off;Ez
 TXT_TEXT_SPEED;Velocidad del texto;Text speed;Testuaren abiadura
 TXT_SLOW;Lenta;Slow;Motela
 TXT_NORMAL;Normal;Normal;Normala
 TXT_FAST;Rápida;Fast;Azkarra
+TXT_AUTOREAD;Lectura automática;Auto-read;Irakurketa automatikoa
+TXT_AUTOREAD_BUTTON;Auto;Auto;Auto
 TXT_DISPLAY_MODE;Modo de pantalla;Display mode;Pantaila modua
 TXT_WINDOWED;Ventana;Windowed;Leihoa
 TXT_FULLSCREEN;Pantalla completa;Fullscreen;Pantaila osoa

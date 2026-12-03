@@ -10,15 +10,18 @@
 #include "sound.h"
 #include "settings.h"
 
-#include <stdlib.h>
 #include <stdbool.h>
+
+static void draw_screen_tint(float alpha){
+    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, alpha));
+}
 
 void game_menu_draw(void (*start_game)(void), void (*open_settings)(void), void (*close_game)(void)){
     CanvasTransform transform = canvas_get_transform();
     Vector2 mouse_canvas = canvas_mouse(transform);
 
     static const CanvasElement UIElements[] = {
-        [0] = {TEX_MAINMENU_BG,      {  0.0f,   0.0f, 1672.0f, 941.0f}},
+        [0] = {TEX_MAINMENU_BG,      {  0.0f,   0.0f, (float)CANVAS_WIDTH, (float)CANVAS_HEIGHT}},
         [1] = {TEX_MAINMENU_LOGO,    {523.5f,  60.0f,  625.0f, 405.0f}},
         [2] = {TEX_MAINMENU_NBUTTON, {576.0f, 520.0f,  520.0f, 100.0f}, true, TEX_MAINMENU_HBUTTON},
         [3] = {TEX_MAINMENU_NBUTTON, {576.0f, 650.0f,  520.0f, 100.0f}, true, TEX_MAINMENU_HBUTTON},
@@ -39,20 +42,22 @@ void game_menu_draw(void (*start_game)(void), void (*open_settings)(void), void 
     static int last_hovered = -1;
 
     if (hovered_now != last_hovered && hovered_now != -1) {
-        play_sound(SOUND_UI_HOVER, 0.4f);
+        play_sound(SOUND_UI_HOVER, UI_SOUND_VOLUME);
     }
     last_hovered = hovered_now;
 
-    // Plaques are UIElements 2, 3 and 4.
-    // If you reorder that table, these indices lie and nothing warns you.
+    const int play_button = 2;
+    const int settings_button = 3;
+    const int exit_button = 4;
+
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-        if (CheckCollisionPointRec(mouse_canvas, UIElements[2].area)) {
-            play_sound(SOUND_UI_ACCEPT, 0.4f);
+        if (CheckCollisionPointRec(mouse_canvas, UIElements[play_button].area)) {
+            play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
             start_game();
-        } else if (CheckCollisionPointRec(mouse_canvas, UIElements[3].area)) {
-            play_sound(SOUND_UI_ACCEPT, 0.4f);
+        } else if (CheckCollisionPointRec(mouse_canvas, UIElements[settings_button].area)) {
+            play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
             open_settings();
-        } else if (CheckCollisionPointRec(mouse_canvas, UIElements[4].area)) {
+        } else if (CheckCollisionPointRec(mouse_canvas, UIElements[exit_button].area)) {
             close_game();
         }
     }
@@ -64,7 +69,7 @@ void game_pause_draw(const Entity *entities, int count, bool debug, Camera2D *ca
     game_draw(entities, count, debug, camera, map);
 
     //Tint over the whole window, outside BeginMode2D
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
+    draw_screen_tint(0.6f);
 
     CanvasTransform transform = canvas_get_transform();
     Vector2 mouse_canvas = canvas_mouse(transform);
@@ -89,20 +94,24 @@ void game_pause_draw(const Entity *entities, int count, bool debug, Camera2D *ca
     static int last_hovered = -1;
 
     if (hovered_now != last_hovered && hovered_now != -1) {
-        play_sound(SOUND_UI_HOVER, 0.4f);
+        play_sound(SOUND_UI_HOVER, UI_SOUND_VOLUME);
     }
     last_hovered = hovered_now;
 
-    //Click handling. Careful: indices must match the table above
+    const int resume_button = 0;
+    const int config_button = 1;
+    const int to_menu_button = 2;
+
+    //Click handling
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-        if (CheckCollisionPointRec(mouse_canvas, UIElements[0].area)) {
-            play_sound(SOUND_UI_ACCEPT, 0.4f);
+        if (CheckCollisionPointRec(mouse_canvas, UIElements[resume_button].area)) {
+            play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
             resume_game();
-        } else if (CheckCollisionPointRec(mouse_canvas, UIElements[1].area)) {
-            play_sound(SOUND_UI_ACCEPT, 0.4f);
+        } else if (CheckCollisionPointRec(mouse_canvas, UIElements[config_button].area)) {
+            play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
             open_settings();
-        } else if (CheckCollisionPointRec(mouse_canvas, UIElements[2].area)) {
-            play_sound(SOUND_UI_CANCEL, 0.4f);
+        } else if (CheckCollisionPointRec(mouse_canvas, UIElements[to_menu_button].area)) {
+            play_sound(SOUND_UI_CANCEL, UI_SOUND_VOLUME);
             exit_to_menu();
         }
     }
@@ -112,26 +121,30 @@ void game_load_draw(void (*set_menu)(void)){
     static float elapsed = 0.0f;
     elapsed += GetFrameTime();
 
-    float p = elapsed / LOADING_DURATION;
-    if (p > 1.0f) p = 1.0f;
+    float progress = elapsed / LOADING_DURATION;
+    if (progress > 1.0f) {
+        progress = 1.0f;
+    }
 
     //Smoothstep: starts and ends slowly
-    float eased = p * p * (3.0f - 2.0f * p);
+    float eased = progress * progress * (3.0f - 2.0f * progress);
 
     //Alpha runs ahead of the sorting, so it finishes appearing first
     float alpha = eased * 1.15f;
-    if (alpha > 1.0f) alpha = 1.0f;
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
+    }
 
-    float amount = (1.0f - eased) * LOADING_MAX_OFFSET;
+    float glitch_offset = (1.0f - eased) * LOADING_MAX_OFFSET;
 
     CanvasTransform transform = canvas_get_transform();
 
     //Logo big and centered here. It snaps to its menu spot on the swap
-    static const Rectangle bg_area   = {  0.0f,   0.0f, 1672.0f, 941.0f};
+    static const Rectangle bg_area   = {  0.0f,   0.0f, (float)CANVAS_WIDTH, (float)CANVAS_HEIGHT};
     static const Rectangle logo_area = {386.0f, 179.0f,  900.0f, 583.0f};
 
-    draw_glitched(TEX_MAINMENU_BG,   bg_area,   alpha, amount, transform);
-    draw_glitched(TEX_MAINMENU_LOGO, logo_area, alpha, amount, transform);
+    draw_glitched(TEX_MAINMENU_BG,   bg_area,   alpha, glitch_offset, transform);
+    draw_glitched(TEX_MAINMENU_LOGO, logo_area, alpha, glitch_offset, transform);
 
     if (elapsed >= LOADING_DURATION) {
         elapsed = 0.0f;
@@ -158,7 +171,9 @@ void game_draw(const Entity *entities, int count, bool debug, Camera2D *camera, 
     map_draw(map, 0, map->layer_cut, view);
 
     for (int i = 1; i < count; i++) {
-        if (!entities[i].active) continue;
+        if (!entities[i].active) {
+            continue;
+        }
         if (!CheckCollisionRecs(view, entity_sprite_rect(&entities[i]))) {
             continue;
         }
@@ -167,7 +182,8 @@ void game_draw(const Entity *entities, int count, bool debug, Camera2D *camera, 
     }
 
     //Draw the player last
-    if(entities[0].active && CheckCollisionRecs(view, entity_sprite_rect(&entities[0]))){
+    bool player_visible = entities[0].active && CheckCollisionRecs(view, entity_sprite_rect(&entities[0]));
+    if (player_visible) {
         entity_draw(&entities[0]);
     }
 
@@ -183,6 +199,10 @@ void game_draw(const Entity *entities, int count, bool debug, Camera2D *camera, 
     }
 
     map_draw(map, map->layer_cut, map->layer_amount, view);
+
+    if (debug) {
+        map_draw_collision(map, view);
+    }
 
     EndMode2D();
 }
@@ -203,13 +223,13 @@ static void settings_general_draw(Vector2 mouse_canvas, CanvasTransform transfor
 
     static const CanvasElementText UITexts[] = {
         [0] = {{564.0f, 246.0f, 868.0f, 40.0f}, TXT_GENERAL,    TEXT_HEADER},
-        [1] = {{564.0f, 342.0f, 400.0f, 40.0f}, TXT_SHOW_HINTS, TEXT_LABEL},
-        [2] = {{564.0f, 470.0f, 400.0f, 40.0f}, TXT_TEXT_SPEED, TEXT_LABEL},
+        [1] = {{564.0f, 342.0f, 400.0f, 40.0f}, TXT_TEXT_SPEED, TEXT_LABEL},
+        [2] = {{564.0f, 470.0f, 400.0f, 40.0f}, TXT_AUTOREAD,   TEXT_LABEL},
     };
 
     static const CanvasWidget UIWidgets[] = {
-        [0] = {WIDGET_CHECKBOX, {1254.0f, 342.0f, 178.0f, 40.0f}, SETTING_SHOW_HINTS},
-        [1] = {WIDGET_DROPDOWN, {1048.0f, 464.0f, 384.0f, 54.0f}, SETTING_TEXT_SPEED},
+        [0] = {WIDGET_DROPDOWN, {1048.0f, 336.0f, 384.0f, 54.0f}, SETTING_TEXT_SPEED},
+        [1] = {WIDGET_CHECKBOX, {1254.0f, 470.0f, 178.0f, 40.0f}, SETTING_AUTOREAD},
     };
 
     canvas_draw_elements(UIElements, sizeof(UIElements) / sizeof(UIElements[0]), mouse_canvas, transform);
@@ -355,12 +375,12 @@ void game_settings_draw(const Entity *entities, int count, bool debug, Camera2D 
     if (opened_from_pause) {
         game_draw(entities, count, debug, camera, map);
     } else {
-        static const Rectangle bg_area = {0.0f, 0.0f, 1672.0f, 941.0f};
+        static const Rectangle bg_area = {0.0f, 0.0f, (float)CANVAS_WIDTH, (float)CANVAS_HEIGHT};
         canvas_draw_texture(TEX_MAINMENU_BG, bg_area, transform);
     }
 
     //Tint over the whole window, same as the pause
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
+    draw_screen_tint(0.6f);
 
     static const CanvasElement UIElements[] = {
         [0]  = {TEX_MAINMENU_LOGO,               { 724.0f,   1.0f,  224.0f, 145.0f}},
@@ -418,26 +438,26 @@ void game_settings_draw(const Entity *entities, int count, bool debug, Camera2D 
     static int last_hovered = -1;
 
     if (hovered_now != last_hovered && hovered_now != -1) {
-        play_sound(SOUND_UI_HOVER, 0.4f);
+        play_sound(SOUND_UI_HOVER, UI_SOUND_VOLUME);
     }
     last_hovered = hovered_now;
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         for (int tab = 0; tab < TAB_COUNT; tab++) {
             if (CheckCollisionPointRec(mouse_canvas, UIElements[first_tab + tab].area)) {
-                play_sound(SOUND_UI_ACCEPT, 0.4f);
+                play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
                 current_tab = tab;
             }
         }
 
         if (CheckCollisionPointRec(mouse_canvas, UIElements[apply_button].area)) {
-            play_sound(SOUND_UI_ACCEPT, 0.4f);
+            play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
             settings_apply();
         } else if (CheckCollisionPointRec(mouse_canvas, UIElements[cancel_button].area)) {
-            play_sound(SOUND_UI_CANCEL, 0.4f);
+            play_sound(SOUND_UI_CANCEL, UI_SOUND_VOLUME);
             close_settings();
         } else if (CheckCollisionPointRec(mouse_canvas, UIElements[reset_button].area)) {
-            play_sound(SOUND_UI_ACCEPT, 0.4f);
+            play_sound(SOUND_UI_ACCEPT, UI_SOUND_VOLUME);
             settings_reset();
         }
     }

@@ -53,6 +53,8 @@ typedef enum {
     TEX_SETTINGS_ARROW_DOWN,
     TEX_SETTINGS_ARROW_UP,
 
+    TEX_UI_DIALOGUE_BOX,
+
     TEX_COUNT
 } TextureId;
 

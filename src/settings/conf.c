@@ -24,13 +24,16 @@ bool conf_read(const char *path, const char *const *keys, int *values, int count
         line_number++;
 
         //Blank lines and comments (starting with #) are skipped
-        int first = 0;
+        int first_visible = 0;
 
-        while (line[first] == ' ' || line[first] == '\t') {
-            first++;
+        while (line[first_visible] == ' ' || line[first_visible] == '\t') {
+            first_visible++;
         }
 
-        if (line[first] == '\n' || line[first] == '\r' || line[first] == '\0' || line[first] == '#') {
+        bool is_blank = (line[first_visible] == '\n' || line[first_visible] == '\r' || line[first_visible] == '\0');
+        bool is_comment = (line[first_visible] == '#');
+
+        if (is_blank || is_comment) {
             continue;
         }
 

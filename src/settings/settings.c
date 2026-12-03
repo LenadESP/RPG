@@ -8,8 +8,8 @@
 
 //Sliders go from 0 to 100, checkboxes are 0 or 1, keys are raylib's KEY_*, the rest are their enum
 static const int default_values[SETTING_COUNT] = {
-    [SETTING_SHOW_HINTS]      = 1,
     [SETTING_TEXT_SPEED]      = TEXT_SPEED_NORMAL,
+    [SETTING_AUTOREAD]        = 0,
     [SETTING_DISPLAY_MODE]    = DISPLAY_WINDOWED,
     [SETTING_BRIGHTNESS]      = 100,
     [SETTING_VOLUME_MASTER]   = 100,
@@ -31,8 +31,8 @@ static const int default_values[SETTING_COUNT] = {
 
 //How each setting is called in settings.conf
 static const char *const setting_names[SETTING_COUNT] = {
-    [SETTING_SHOW_HINTS]       = "show_hints",
     [SETTING_TEXT_SPEED]       = "text_speed",
+    [SETTING_AUTOREAD]         = "autoread",
     [SETTING_DISPLAY_MODE]     = "display_mode",
     [SETTING_BRIGHTNESS]       = "brightness",
     [SETTING_VOLUME_MASTER]    = "volume_master",
@@ -83,6 +83,12 @@ static void apply_display_mode(int old_mode, int new_mode){
     }
 }
 
+static void copy_values(int *destination, const int *source){
+    for (int i = 0; i < SETTING_COUNT; i++) {
+        destination[i] = source[i];
+    }
+}
+
 static void apply_to_game(int old_display_mode){
     for (int channel = 0; channel < CHANNEL_COUNT; channel++) {
         set_channel_volume(channel, applied_values[SETTING_VOLUME_MASTER + channel] / 100.0f);
@@ -91,20 +97,16 @@ static void apply_to_game(int old_display_mode){
     text_set_language(applied_values[SETTING_LANGUAGE]);
     apply_display_mode(old_display_mode, applied_values[SETTING_DISPLAY_MODE]);
 
-    //Brightness is read by main every frame, and hints and text speed have nothing to use them yet
+    //Brightness is read by main every frame, text speed and autoread by the conversation
 }
 
 void settings_init(void){
-    for (int i = 0; i < SETTING_COUNT; i++) {
-        applied_values[i] = default_values[i];
-    }
+    copy_values(applied_values, default_values);
 
     //Whatever is in the file overwrites the defaults
     conf_read(SETTINGS_PATH, setting_names, applied_values, SETTING_COUNT);
 
-    for (int i = 0; i < SETTING_COUNT; i++) {
-        pending_values[i] = applied_values[i];
-    }
+    copy_values(pending_values, applied_values);
 
     //The window always starts windowed
     apply_to_game(DISPLAY_WINDOWED);
@@ -125,25 +127,19 @@ void settings_set_pending(SettingId id, int value){
 void settings_apply(void){
     int old_display_mode = applied_values[SETTING_DISPLAY_MODE];
 
-    for (int i = 0; i < SETTING_COUNT; i++) {
-        applied_values[i] = pending_values[i];
-    }
+    copy_values(applied_values, pending_values);
 
     apply_to_game(old_display_mode);
     conf_write(SETTINGS_PATH, setting_names, applied_values, SETTING_COUNT);
 }
 
 void settings_discard(void){
-    for (int i = 0; i < SETTING_COUNT; i++) {
-        pending_values[i] = applied_values[i];
-    }
+    copy_values(pending_values, applied_values);
 }
 
 //Reset doesn't wait for Apply
 void settings_reset(void){
-    for (int i = 0; i < SETTING_COUNT; i++) {
-        pending_values[i] = default_values[i];
-    }
+    copy_values(pending_values, default_values);
 
     settings_apply();
 }
@@ -160,5 +156,14 @@ void settings_toggle_fullscreen(void){
     applied_values[SETTING_DISPLAY_MODE] = new_mode;
     pending_values[SETTING_DISPLAY_MODE] = new_mode;
     apply_display_mode(old_mode, new_mode);
+    conf_write(SETTINGS_PATH, setting_names, applied_values, SETTING_COUNT);
+}
+
+//The dialogue box button. Like F11, it doesn't wait for Apply
+void settings_toggle_autoread(void){
+    int new_value = !applied_values[SETTING_AUTOREAD];
+
+    applied_values[SETTING_AUTOREAD] = new_value;
+    pending_values[SETTING_AUTOREAD] = new_value;
     conf_write(SETTINGS_PATH, setting_names, applied_values, SETTING_COUNT);
 }

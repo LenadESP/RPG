@@ -15,8 +15,7 @@ typedef enum {
     DIR_DOWN,
     DIR_UP,
     DIR_LEFT,
-    DIR_RIGHT,
-    DIR_COUNT
+    DIR_RIGHT
 } Direction;
 
 typedef struct {

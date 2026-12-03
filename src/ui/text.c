@@ -6,9 +6,11 @@
 
 #include "raylib.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
+
+//Longest text the table can hold, the end of the string included
+#define UI_TEXT_MAX_LENGTH 256
 
 //Alagard, with the accents added by tools/font/add_accents.py (the original has none)
 static const char *font_path = "assets/Ui/Font/AlagardES.ttf";
@@ -35,13 +37,14 @@ static const char *text_keys[TXT_COUNT] = {
     [TXT_APPLY] = "TXT_APPLY",
     [TXT_CANCEL] = "TXT_CANCEL",
     [TXT_RESET] = "TXT_RESET",
-    [TXT_SHOW_HINTS] = "TXT_SHOW_HINTS",
     [TXT_YES] = "TXT_YES",
     [TXT_NO] = "TXT_NO",
     [TXT_TEXT_SPEED] = "TXT_TEXT_SPEED",
     [TXT_SLOW] = "TXT_SLOW",
     [TXT_NORMAL] = "TXT_NORMAL",
     [TXT_FAST] = "TXT_FAST",
+    [TXT_AUTOREAD] = "TXT_AUTOREAD",
+    [TXT_AUTOREAD_BUTTON] = "TXT_AUTOREAD_BUTTON",
     [TXT_DISPLAY_MODE] = "TXT_DISPLAY_MODE",
     [TXT_WINDOWED] = "TXT_WINDOWED",
     [TXT_FULLSCREEN] = "TXT_FULLSCREEN",
@@ -68,29 +71,33 @@ static const char *text_keys[TXT_COUNT] = {
     [TXT_ENGLISH] = "TXT_ENGLISH",
 };
 
-//Longest text the table can hold, the end of the string included
-#define TEXT_MAX_LENGTH 256
-
-static char text_strings[TXT_COUNT][LANG_COUNT][TEXT_MAX_LENGTH];
+static char text_strings[TXT_COUNT][LANG_COUNT][UI_TEXT_MAX_LENGTH];
 
 static bool missing_logged[TXT_COUNT][LANG_COUNT];
+
+typedef enum {
+    TEXT_EFFECT_SHADOW,
+    TEXT_EFFECT_OUTLINE,
+    TEXT_EFFECT_NONE
+} TextEffect;
 
 typedef struct {
     float font_size;
     bool centered;
-    bool outline;
+    TextEffect effect;
     Color color;
 } TextStyleDef;
 
-//Buttons get an outline, everything else a shadow. Not centered means left aligned
+//Buttons and tabs get an outline, dialogue gets no effect, everything else a shadow. Not centered means left aligned
 static const TextStyleDef text_style_defs[TEXT_STYLE_COUNT] = {
-    [TEXT_BUTTON]   = {48.0f, true,  true,  COLOR_CREAM},
-    [TEXT_TAB]      = {40.0f, true,  true,  COLOR_CREAM},
-    [TEXT_HEADER]   = {40.0f, false, false, COLOR_CREAM},
-    [TEXT_LABEL]    = {32.0f, false, false, COLOR_CREAM},
-    [TEXT_VALUE]    = {32.0f, true,  false, COLOR_CREAM},
-    [TEXT_MUTED]    = {32.0f, false, false, COLOR_FADED_BROWN},
-    [TEXT_CONFLICT] = {32.0f, true,  false, COLOR_CLASH_RED},
+    [TEXT_BUTTON]   = {48.0f, true,  TEXT_EFFECT_OUTLINE, COLOR_CREAM},
+    [TEXT_TAB]      = {40.0f, true,  TEXT_EFFECT_OUTLINE, COLOR_CREAM},
+    [TEXT_HEADER]   = {40.0f, false, TEXT_EFFECT_SHADOW,  COLOR_CREAM},
+    [TEXT_LABEL]    = {32.0f, false, TEXT_EFFECT_SHADOW,  COLOR_CREAM},
+    [TEXT_VALUE]    = {32.0f, true,  TEXT_EFFECT_SHADOW,  COLOR_CREAM},
+    [TEXT_MUTED]    = {32.0f, false, TEXT_EFFECT_SHADOW,  COLOR_FADED_BROWN},
+    [TEXT_CONFLICT] = {32.0f, true,  TEXT_EFFECT_SHADOW,  COLOR_CLASH_RED},
+    [TEXT_DIALOGUE] = {32.0f, false, TEXT_EFFECT_NONE,    COLOR_INK_BROWN},
 };
 
 //Used for both the outline and the shadow
@@ -154,7 +161,7 @@ static void load_text_line(char *line){
 
     //A column missing from the end of the line stays empty
     for(int lang = 0; lang < LANG_COUNT && lang + 1 < count; lang++){
-        snprintf(text_strings[id][lang], TEXT_MAX_LENGTH, "%s", cells[lang + 1]);
+        snprintf(text_strings[id][lang], UI_TEXT_MAX_LENGTH, "%s", cells[lang + 1]);
         text_table_unescape(text_strings[id][lang]);
     }
 }
@@ -215,7 +222,7 @@ void text_draw(const char *text, TextStyle style, Rectangle area, CanvasTransfor
         position.x += (screen_area.width - text_size.x) / 2.0f;
     }
 
-    if(def.outline){
+    if (def.effect == TEXT_EFFECT_OUTLINE) {
         //Outline: the text 8 times around itself in the dark color, then the real one on top
         float outline_width = TEXT_OUTLINE_WIDTH * transform.scale;
 
@@ -230,7 +237,7 @@ void text_draw(const char *text, TextStyle style, Rectangle area, CanvasTransfor
                 DrawTextEx(font, text, outline_position, font_size, 0, dark_color);
             }
         }
-    } else {
+    } else if (def.effect == TEXT_EFFECT_SHADOW) {
         float shadow_offset = TEXT_SHADOW_OFFSET * transform.scale;
         Vector2 shadow_position = {position.x + shadow_offset, position.y + shadow_offset};
         DrawTextEx(font, text, shadow_position, font_size, 0, dark_color);

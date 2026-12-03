@@ -3,8 +3,15 @@
 
 #include "text_bank.h"
 #include "transform.h"
+#include "settings.h"
+#include "defines.h"
 
 #include <stdbool.h>
+
+//Each line ends with "..." only while the conversation goes on, never on its last line.
+//E shows the rest of a line that is still being typed, and moves on once it is complete.
+//With autoread on, a complete line moves on by itself after a wait that follows the text speed, but the last line waits for E.
+//The button in the corner of the box turns autoread on and off, and it is the same setting as in Settings.
 
 //What a conversation says: one text key per line, in order
 typedef struct ConversationDef {
@@ -17,11 +24,18 @@ typedef struct Conversation {
     TextBank *bank;
     int line;
     const char *current_text;
+    char shown_text[CONVERSATION_TEXT_MAX];
+    int shown_bytes;
+    float letters_to_reveal;
+    bool line_complete;
+    float wait_seconds;
     bool active;
 } Conversation;
 
 void conversation_start(Conversation *conversation, const ConversationDef *def, TextBank *bank);
-void conversation_advance(Conversation *conversation);
+void conversation_update(Conversation *conversation, float delta_seconds, TextSpeed speed, bool autoread);
+void conversation_interact(Conversation *conversation);
+void conversation_click(const Conversation *conversation, CanvasTransform transform);
 bool conversation_active(const Conversation *conversation);
 void conversation_end(Conversation *conversation);
 void conversation_draw(const Conversation *conversation, CanvasTransform transform);

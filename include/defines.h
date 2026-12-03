@@ -31,7 +31,6 @@
 #define LOADING_DURATION 3.5f
 #define LOADING_STRIPS 48
 #define LOADING_MAX_OFFSET 140.0f
-#define FADE_DURATION 0.35f
 
 //TAKEN FROM ----- TEXT.C -----
 #define FONT_LOAD_SIZE 120 //Alagard is 15px tall, so a multiple of 15 keeps its pixels square
@@ -59,5 +58,17 @@
 
 //INTERACT: how far past the player's box an interactable still counts as close enough
 #define INTERACT_REACH (TILE_SIZE / 2)
+
+//TAKEN FROM ----- CONVERSATION.C -----
+#define CONVERSATION_TEXT_MAX 256
+#define REVEAL_LETTERS_PER_SECOND_SLOW 20.0f
+#define REVEAL_LETTERS_PER_SECOND_NORMAL 40.0f
+#define REVEAL_LETTERS_PER_SECOND_FAST 80.0f
+#define AUTOREAD_WAIT_SECONDS_SLOW 4.0f //same order as the reveal speeds
+#define AUTOREAD_WAIT_SECONDS_NORMAL 2.0f
+#define AUTOREAD_WAIT_SECONDS_FAST 1.0f
+
+//TAKEN FROM ----- UI -----
+#define UI_SOUND_VOLUME 0.4f
 
 #endif

@@ -3,8 +3,8 @@
 
 //The volumes go in the same order as ChannelId
 typedef enum {
-    SETTING_SHOW_HINTS,
     SETTING_TEXT_SPEED,
+    SETTING_AUTOREAD,
     SETTING_DISPLAY_MODE,
     SETTING_BRIGHTNESS,
     SETTING_VOLUME_MASTER,
@@ -48,5 +48,6 @@ void settings_discard(void);
 void settings_reset(void);
 
 void settings_toggle_fullscreen(void);
+void settings_toggle_autoread(void);
 
 #endif

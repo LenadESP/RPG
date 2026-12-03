@@ -24,14 +24,14 @@ static const Interactable camino_sur_interactables[] = {
 };
 
 const LevelDef LEVEL_CAMINO_SUR = {
-    camino_sur_layers,
-    sizeof(camino_sur_layers) / sizeof(camino_sur_layers[0]),
-    4,
-    "assets/Maps/camino_sur/camino_sur_Collision.csv",
-    MUSIC_CAMINO_SUR,
-    327.0f,
-    846.0f,
-    "assets/Text/act_1/camino_sur.csv",
-    camino_sur_interactables,
-    sizeof(camino_sur_interactables) / sizeof(camino_sur_interactables[0]),
+    .layers = camino_sur_layers,
+    .layer_count = sizeof(camino_sur_layers) / sizeof(camino_sur_layers[0]),
+    .layer_cut = 4,
+    .collision_path = "assets/Maps/camino_sur/camino_sur_Collision.csv",
+    .music = MUSIC_CAMINO_SUR,
+    .player_x = 327.0f,
+    .player_y = 846.0f,
+    .text_path = "assets/Text/act_1/camino_sur.csv",
+    .interactables = camino_sur_interactables,
+    .interactable_count = sizeof(camino_sur_interactables) / sizeof(camino_sur_interactables[0]),
 };

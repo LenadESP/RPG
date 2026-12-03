@@ -41,14 +41,21 @@ static void resolve_tiles_x(Entity *e, const Map *map, float dx) {
 
     for (int tile_y = range.first_y; tile_y <= range.last_y; tile_y++) {
         for (int tile_x = range.first_x; tile_x <= range.last_x; tile_x++) {
-            if (!map_is_solid(map, tile_x, tile_y)) continue;
+            if (!map_is_solid(map, tile_x, tile_y)) {
+                continue;
+            }
 
             Rectangle tile = tile_rect(tile_x, tile_y);
-            if (!CheckCollisionRecs(box, tile)) continue;
+            if (!CheckCollisionRecs(box, tile)) {
+                continue;
+            }
 
             // x is the horizontal CENTER of the hitbox
-            if (dx > 0.0f) e->x = tile.x - e->hb_w / 2.0f;
-            else           e->x = tile.x + TILE_SIZE + e->hb_w / 2.0f;
+            if (dx > 0.0f) {
+                e->x = tile.x - e->hb_w / 2.0f;
+            } else {
+                e->x = tile.x + TILE_SIZE + e->hb_w / 2.0f;
+            }
 
             /* The hitbox just moved, so the remaining cells have to be
                tested against where it is now, not where it was. */
@@ -64,14 +71,21 @@ static void resolve_tiles_y(Entity *e, const Map *map, float dy) {
 
     for (int tile_y = range.first_y; tile_y <= range.last_y; tile_y++) {
         for (int tile_x = range.first_x; tile_x <= range.last_x; tile_x++) {
-            if (!map_is_solid(map, tile_x, tile_y)) continue;
+            if (!map_is_solid(map, tile_x, tile_y)) {
+                continue;
+            }
 
             Rectangle tile = tile_rect(tile_x, tile_y);
-            if (!CheckCollisionRecs(box, tile)) continue;
+            if (!CheckCollisionRecs(box, tile)) {
+                continue;
+            }
 
             // y is the BOTTOM edge of the hitbox
-            if (dy > 0.0f) e->y = tile.y;
-            else           e->y = tile.y + TILE_SIZE + e->hb_h;
+            if (dy > 0.0f) {
+                e->y = tile.y;
+            } else {
+                e->y = tile.y + TILE_SIZE + e->hb_h;
+            }
 
             box = collision_rect(e);
         }
@@ -89,16 +103,27 @@ void entity_update(Entity *e, float dx, float dy, float dt,
 
     if (dx != 0.0f) {
         for (int i = 0; i < count; i++) {
-            if (!entities[i].active) continue;
-            if (!entities[i].solid) continue;
-            if (&entities[i] == e) continue;
-            if (!collision_check(e, &entities[i])) continue;
+            if (!entities[i].active) {
+                continue;
+            }
+            if (!entities[i].solid) {
+                continue;
+            }
+            if (&entities[i] == e) {
+                continue;
+            }
+            if (!collision_check(e, &entities[i])) {
+                continue;
+            }
 
             other = collision_rect(&entities[i]);
 
             // x is the horizontal CENTER of the hitbox
-            if (dx > 0.0f) e->x = other.x - e->hb_w / 2.0f;
-            else           e->x = other.x + other.width + e->hb_w / 2.0f;
+            if (dx > 0.0f) {
+                e->x = other.x - e->hb_w / 2.0f;
+            } else {
+                e->x = other.x + other.width + e->hb_w / 2.0f;
+            }
         }
 
         resolve_tiles_x(e, map, dx);
@@ -109,16 +134,27 @@ void entity_update(Entity *e, float dx, float dy, float dt,
 
     if (dy != 0.0f) {
         for (int i = 0; i < count; i++) {
-            if (!entities[i].active) continue;
-            if (!entities[i].solid) continue;
-            if (&entities[i] == e) continue;
-            if (!collision_check(e, &entities[i])) continue;
+            if (!entities[i].active) {
+                continue;
+            }
+            if (!entities[i].solid) {
+                continue;
+            }
+            if (&entities[i] == e) {
+                continue;
+            }
+            if (!collision_check(e, &entities[i])) {
+                continue;
+            }
 
             other = collision_rect(&entities[i]);
 
             // y is the BOTTOM edge of the hitbox
-            if (dy > 0.0f) e->y = other.y;
-            else           e->y = other.y + other.height + e->hb_h;
+            if (dy > 0.0f) {
+                e->y = other.y;
+            } else {
+                e->y = other.y + other.height + e->hb_h;
+            }
         }
 
         resolve_tiles_y(e, map, dy);

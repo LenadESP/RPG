@@ -1,6 +1,5 @@
 #include "debug.h"
 #include "raylib.h"
-#include "defines.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -47,6 +46,22 @@ static float process_ram_percent(void){
 
     return (float)counters.WorkingSetSize / (float)memory.ullTotalPhys * 100.0f;
 }
+
+static double process_cpu_seconds(void){
+    FILETIME creation_time;
+    FILETIME exit_time;
+    FILETIME kernel_time;
+    FILETIME user_time;
+    unsigned long long kernel_100ns = 0;
+    unsigned long long user_100ns = 0;
+
+    GetProcessTimes(GetCurrentProcess(), &creation_time, &exit_time, &kernel_time, &user_time);
+
+    kernel_100ns = ((unsigned long long)kernel_time.dwHighDateTime << 32) | kernel_time.dwLowDateTime;
+    user_100ns = ((unsigned long long)user_time.dwHighDateTime << 32) | user_time.dwLowDateTime;
+
+    return (double)(kernel_100ns + user_100ns) / 10000000.0;
+}
 #else
 
 //Reads the number after field_name (e.g. "MemTotal:") from a /proc file, in kB
@@ -80,25 +95,6 @@ static float process_ram_percent(void){
 
     return (float)used_kb / (float)total_kb * 100.0f;
 }
-#endif
-
-#ifdef _WIN32
-static double process_cpu_seconds(void){
-    FILETIME creation_time;
-    FILETIME exit_time;
-    FILETIME kernel_time;
-    FILETIME user_time;
-    unsigned long long kernel_100ns = 0;
-    unsigned long long user_100ns = 0;
-
-    GetProcessTimes(GetCurrentProcess(), &creation_time, &exit_time, &kernel_time, &user_time);
-
-    kernel_100ns = ((unsigned long long)kernel_time.dwHighDateTime << 32) | kernel_time.dwLowDateTime;
-    user_100ns = ((unsigned long long)user_time.dwHighDateTime << 32) | user_time.dwLowDateTime;
-
-    return (double)(kernel_100ns + user_100ns) / 10000000.0;
-}
-#else
 
 //Reads utime and stime from /proc/self/stat and returns their sum in seconds
 static double process_cpu_seconds(void){

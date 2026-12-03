@@ -14,10 +14,10 @@ typedef struct {
 //This is basically the list of all textures avaiable. 
 //TEX NONE MUST ALWAYS REMAIN THE FIRST
 static const TextureDef texture_defs[TEX_COUNT] = {
-    [TEX_NONE]   = { "assets/none.png", 16, 16, 8, 16},
+    [TEX_NONE]   = { "assets/none.png", 16, 16, 8, 16, false},
     [TEX_PLAYER_IDLE] = { "assets/Actor/CharacterAnimated/NinjaGreen/Separate/Idle.png", 32, 32, 16, 24, false},
     [TEX_PLAYER_WALK] = { "assets/Actor/CharacterAnimated/NinjaGreen/Separate/Walk.png", 32, 32, 16, 24, false},
-    [TEX_TILESET_FLOOR] = {"assets/Backgrounds/Tilesets/TilesetFloor.png", 16, 16, 0, 0},
+    [TEX_TILESET_FLOOR] = {"assets/Backgrounds/Tilesets/TilesetFloor.png", 16, 16, 0, 0, false},
     [TEX_TILESET_FLOOR_DETAIL] = {"assets/Backgrounds/Tilesets/TilesetFloorDetail.png", 16, 16, 0, 0, false},
     [TEX_TILESET_ELEMENT] = {"assets/Backgrounds/Tilesets/TilesetElement.png", 16, 16, 0, 0, false},
     [TEX_TILESET_NATURE] = {"assets/Backgrounds/Tilesets/TilesetNature.png", 16, 16, 0, 0, false},
@@ -53,6 +53,8 @@ static const TextureDef texture_defs[TEX_COUNT] = {
     [TEX_SETTINGS_RADIO_ON]           = {"assets/Menus/Settings/radio_on.png", 17, 17, 0, 0, false},
     [TEX_SETTINGS_ARROW_DOWN]         = {"assets/Menus/Settings/arrow_down.png", 11, 11, 0, 0, false},
     [TEX_SETTINGS_ARROW_UP]           = {"assets/Menus/Settings/arrow_up.png", 11, 11, 0, 0, false},
+
+    [TEX_UI_DIALOGUE_BOX]             = {"assets/Ui/Dialog/DialogueBoxSimple.png", 316, 60, 0, 0, false},
 };
 
 static TextureAsset textures[TEX_COUNT];

@@ -18,14 +18,14 @@ typedef struct {
 static Music tracks[MUSIC_COUNT];
 static MusicSlot current = {.id = MUSIC_COUNT};
 static MusicSlot outgoing = {.id = MUSIC_COUNT};
-static float fade_seconds;
+static float active_fade_seconds;
 
 static bool is_playable(MusicSlot slot){
     return slot.id < MUSIC_COUNT && IsMusicValid(tracks[slot.id]);
 }
 
 static void update_slot(MusicSlot *slot){
-    float step = GetFrameTime() / fade_seconds;
+    float step = GetFrameTime() / active_fade_seconds;
     float gap = slot->target - slot->volume;
 
     if(gap > step){
@@ -58,7 +58,7 @@ void music_unload_all(void){
     }
 }
 
-void music_play(MusicId id, float fade){
+void music_play(MusicId id, float fade_seconds){
     if(current.id == id){
         return;
     }
@@ -70,7 +70,7 @@ void music_play(MusicId id, float fade){
     outgoing = current;
     outgoing.target = 0.0f;
     current = (MusicSlot){.id = id, .volume = 0.0f, .target = 1.0f};
-    fade_seconds = fade;
+    active_fade_seconds = fade_seconds;
 
     if(is_playable(current)){
         PlayMusicStream(tracks[id]);
