@@ -1,0 +1,43 @@
+key;es;en;eu
+TXT_PLAY;Jugar;Play;Jolastu
+TXT_CONFIG;Configuración;Configuration;Konfigurazioa
+TXT_EXIT;Salir del juego;Close game;Itxi jokua
+TXT_RESUME;Volver al juego;Resume;Jokura itzuli
+TXT_TO_MENU;Salir al menú;Exit to menu;Menura itzuli
+TXT_GENERAL;General;General;Orokorra
+TXT_VIDEO;Vídeo;Video;Bideoa
+TXT_AUDIO;Audio;Audio;Audioa
+TXT_CONTROLS;Controles;Controls;Kontrolak
+TXT_LANGUAGE;Idioma;Language;Hizkuntza
+TXT_APPLY;Aplicar;Apply;Aplikatu
+TXT_CANCEL;Cancelar;Cancel;Utzi
+TXT_RESET;Restablecer;Reset defaults;Lehenetsi
+TXT_SHOW_HINTS;Mostrar ayudas;Show hints;Laguntzak erakutsi
+TXT_YES;Sí;On;Bai
+TXT_NO;No;Off;Ez
+TXT_TEXT_SPEED;Velocidad del texto;Text speed;Testuaren abiadura
+TXT_SLOW;Lenta;Slow;Motela
+TXT_NORMAL;Normal;Normal;Normala
+TXT_FAST;Rápida;Fast;Azkarra
+TXT_DISPLAY_MODE;Modo de pantalla;Display mode;Pantaila modua
+TXT_WINDOWED;Ventana;Windowed;Leihoa
+TXT_FULLSCREEN;Pantalla completa;Fullscreen;Pantaila osoa
+TXT_BORDERLESS;Sin bordes;Borderless;Ertzik gabe
+TXT_BRIGHTNESS;Brillo;Brightness;Distira
+TXT_MASTER_VOLUME;Volumen general;Master volume;Bolumen orokorra
+TXT_MUSIC;Música;Music;Musika
+TXT_SOUND_EFFECTS;Efectos de sonido;Sound effects;Soinu efektuak
+TXT_INTERFACE;Interfaz;Interface;Interfazea
+TXT_AMBIENCE;Ambiente;Ambience;Giroa
+TXT_DIALOGUE;Diálogos;Dialogue;Elkarrizketak
+TXT_MOVEMENT;Movimiento;Movement;Mugimendua
+TXT_UP;Arriba;Up;Gora
+TXT_DOWN;Abajo;Down;Behera
+TXT_LEFT;Izquierda;Left;Ezkerra
+TXT_RIGHT;Derecha;Right;Eskuinera
+TXT_SKIP_LOADING;Saltar carga;Skip loading;Karga saltatu
+TXT_PAUSE_GAME;Pausar juego;Pause game;Jokoa pausatu
+TXT_PRESS_A_KEY;Pulsa una tecla;Press a key;Sakatu tekla bat
+TXT_EUSKARA;Euskara;;
+TXT_CASTELLANO;Castellano;;
+TXT_ENGLISH;English;;

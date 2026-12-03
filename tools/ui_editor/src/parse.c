@@ -8,13 +8,14 @@
 //   static const CanvasElement     NAME[] = { [i] = {TEX, {x,y,w,h} [, bool, TEX]}, ... };
 //   static const CanvasElementText NAME[] = { [i] = {{x,y,w,h}, TXT_X, TEXT_STYLE}, ... };
 //   static const CanvasWidget      NAME[] = { [i] = {WIDGET_X, {x,y,w,h}, SETTING_X [, OPTION]}, ... };
-//   [TXT_X] = { [LANG] = "string", ... },                     (src/text.c)
+//   key;es;en;eu rows of the UI texts                         (assets/Text/ui.csv, read by text_table.c)
 //   static const char *font_path = "assets/...";              (src/text.c)
 //
 // If a table uses something it can't read (an expression, a macro call, ...), it
 // says so in the warnings and refuses that table instead of guessing.
 
 #include "model.h"
+#include "text_table.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -358,40 +359,65 @@ static bool find_string_var(const Toks *ts, const char *name, char *out, int siz
     return false;
 }
 
-static int lang_index(const Project *p, const Tok *t);
+// One line of ui.csv: key;es;en;eu. Same rules as load_text_line in src/ui/text.c
+static void parse_text_line(Project *p, char *line) {
+    char *cells[MAX_LANGS + 1];
+    size_t length = strlen(line);
 
-// [TXT_X] = { [LANG] = "string", ... }   anywhere in the file
-static void parse_text_defs(Project *p, const Toks *ts) {
-    for (int i = 0; i + 6 < ts->n; i++) {
-        int j = i;
-        if (!expect(ts, &j, '[')) continue;
-        if (ts->t[j].kind != T_IDENT) continue;
-        const char *name = ts->t[j].text; j++;
-        if (!expect(ts, &j, ']') || !expect(ts, &j, '=') || !expect(ts, &j, '{')) continue;
-        if (!is_p(&ts->t[j], '[') && ts->t[j].kind != T_STR) continue;   // not a text def
-
-        int idx = text_find(p, name);
-        if (idx < 0) continue;   // e.g. the [TXT_COUNT][LANG_COUNT] of the declaration itself
-        TextEntry *t = &p->texts[idx];
-
-        int pos = 0;
-        while (!is_p(&ts->t[j], '}') && ts->t[j].kind != T_EOF) {
-            int lang = pos;
-            if (is_p(&ts->t[j], '[')) {
-                j++;
-                lang = lang_index(p, &ts->t[j]);
-                j++;
-                if (!expect(ts, &j, ']') || !expect(ts, &j, '=')) break;
-            }
-            if (lang < 0 || lang >= MAX_LANGS || !read_string(ts, &j, t->str[lang], STR_LEN)) {
-                project_warn(p, "%s (line %d): couldn't read its strings", name, ts->t[i].line);
-                break;
-            }
-            pos = lang + 1;
-            if (is_p(&ts->t[j], ',')) j++;
-        }
-        if (!t->str[0][0]) project_warn(p, "%s has no %s string, the game draws nothing", name, p->langs[0]);
+    if (length > 0 && line[length - 1] == '\r') {
+        line[length - 1] = '\0';
     }
+
+    if (strncmp(line, "\xEF\xBB\xBF", 3) == 0) {
+        line += 3;
+    }
+
+    if (line[0] == '#' || line[0] == '\0') {
+        return;
+    }
+
+    int count = text_table_split(line, cells, MAX_LANGS + 1);
+
+    if (strcmp(cells[0], "key") == 0) {
+        return;
+    }
+
+    int idx = text_find(p, cells[0]);
+
+    if (idx < 0) {
+        return;
+    }
+
+    for (int lang = 0; lang < MAX_LANGS && lang + 1 < count; lang++) {
+        snprintf(p->texts[idx].str[lang], STR_LEN, "%s", cells[lang + 1]);
+        text_table_unescape(p->texts[idx].str[lang]);
+    }
+}
+
+// assets/Text/ui.csv: key;es;en;eu, one row per TXT_ id. The columns are in Language order.
+static void parse_text_csv(Project *p, const char *path) {
+    char *content = read_file(path);
+
+    if (!content) {
+        project_warn(p, "can't read %s", path);
+        return;
+    }
+
+    char *line = content;
+
+    while (line != NULL) {
+        char *line_end = strchr(line, '\n');
+
+        if (line_end != NULL) {
+            *line_end = '\0';
+        }
+
+        parse_text_line(p, line);
+
+        line = (line_end != NULL) ? line_end + 1 : NULL;
+    }
+
+    free(content);
 }
 
 // ─── text styles ─────────────────────────────────────────────
@@ -559,12 +585,6 @@ static bool read_text(Project *p, const Toks *ts, int *i, int *out) {
     *out = idx;
     (*i)++;
     return true;
-}
-
-static int lang_index(const Project *p, const Tok *t) {
-    if (t->kind == T_NUM) return (int)strtol(t->text, NULL, 0);
-    for (int i = 0; i < p->lang_count; i++) if (strcmp(p->langs[i], t->text) == 0) return i;
-    return -1;
 }
 
 // Reads one table into `items` (indexed by its designated [i]).
@@ -766,9 +786,11 @@ bool project_load(Project *p, const char *root) {
     if (p->widget_type_count < 0) p->widget_type_count = 0;
     if (!p->widget_type_count) project_warn(p, "enum WidgetType not found in canvas.h");
 
+    game_file(root, "assets/Text", "ui.csv", path, sizeof(path));
+    parse_text_csv(p, path);
+
     game_file(root, "src", "text.c", path, sizeof(path));
     if (tokenize(path, &ts)) {
-        parse_text_defs(p, &ts);
         parse_style_defs(p, &ts);
         if (!find_string_var(&ts, "font_path", p->font_path, PATH_LEN)) project_warn(p, "font_path not found in text.c");
         find_string_var(&ts, "font_characters", p->font_charset, sizeof(p->font_charset));

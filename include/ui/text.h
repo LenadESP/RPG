@@ -74,6 +74,7 @@ typedef enum {
 
 void font_load(void);
 void font_unload(void);
+void text_init(void);
 void text_set_language(Language language);
 const char *text_get(TextId id);
 void text_draw(const char *text, TextStyle style, Rectangle area, CanvasTransform transform);

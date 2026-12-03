@@ -3,8 +3,10 @@
 #include "collision.h"
 #include "texture.h"
 #include "map.h"
+#include "animation.h"
 
 #include <math.h>
+#include <stddef.h>
 
 //Tile collision helpers
 
@@ -124,9 +126,25 @@ void entity_update(Entity *e, float dx, float dy, float dt,
 }
 
 void entity_draw(const Entity *e){
-    TextureAsset asset = texture_get(e->texture_id);
+    if (e->animations == NULL) {
+        return;
+    }
+
+    TextureAsset asset = animation_texture(e);
+    Rectangle source = animation_frame_rect(e);
+
     DrawTextureRec(asset.texture,
-                   (Rectangle){ 0, 0, asset.frame_w, asset.frame_h },
+                   source,
                    (Vector2){e->x - asset.off_x, e->y - asset.off_y},
                    WHITE);
+}
+
+Rectangle entity_sprite_rect(const Entity *e){
+    if (e->animations == NULL) {
+        return (Rectangle){0};
+    }
+
+    TextureAsset asset = animation_texture(e);
+
+    return (Rectangle){ e->x - asset.off_x, e->y - asset.off_y, asset.frame_w, asset.frame_h };
 }

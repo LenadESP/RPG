@@ -1,6 +1,7 @@
 #include "input.h"
 #include "entity.h"
 #include "player.h"
+#include "animation.h"
 #include "game.h"
 #include "raylib.h"
 #include "camera.h"
@@ -97,6 +98,7 @@ int main(void) {
     sound_load_all();
     music_load_all();
     font_load();
+    text_init();
     settings_init();
     map_load(&map, camino_sur_layers, sizeof(camino_sur_layers) / sizeof(camino_sur_layers[0]), 4, collision_path);
 
@@ -153,6 +155,12 @@ int main(void) {
                 player_update(player, player_input, TICK_DURATION, entities, MAX_ENTITIES, &map);
                 tick_count++;
                 accumulator -= TICK_DURATION;
+            }
+
+            for (int i = 0; i < MAX_ENTITIES; i++) {
+                if (entities[i].active) {
+                    animation_update(&entities[i], GetFrameTime());
+                }
             }
         }
 

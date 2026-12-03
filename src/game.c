@@ -2,6 +2,7 @@
 #include "game.h"
 #include "raylib.h"
 #include "collision.h"
+#include "camera.h"
 #include "map.h"
 #include "texture.h"
 #include "canvas.h"
@@ -139,18 +140,23 @@ void game_load_draw(void (*set_menu)(void)){
 }
 
 void game_draw(const Entity *entities, int count, bool debug, Camera2D *camera, const Map *map){
+    Rectangle view = camera_visible_rect(*camera);
+
     BeginMode2D(*camera);
 
-    map_draw(map, 0, map->layer_cut);
+    map_draw(map, 0, map->layer_cut, view);
 
     for (int i = 1; i < count; i++) {
         if (!entities[i].active) continue;
+        if (!CheckCollisionRecs(view, entity_sprite_rect(&entities[i]))) {
+            continue;
+        }
 
         entity_draw(&entities[i]);
     }
 
     //Draw the player last
-    if(entities[0].active){
+    if(entities[0].active && CheckCollisionRecs(view, entity_sprite_rect(&entities[0]))){
         entity_draw(&entities[0]);
     }
 
@@ -165,7 +171,7 @@ void game_draw(const Entity *entities, int count, bool debug, Camera2D *camera, 
         }
     }
 
-    map_draw(map, map->layer_cut, map->layer_amount);
+    map_draw(map, map->layer_cut, map->layer_amount, view);
 
     EndMode2D();
 }

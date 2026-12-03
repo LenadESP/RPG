@@ -764,7 +764,7 @@ static void left_panel(Rectangle r) {
         if (s < 0) {
             text("Pick a text, then drag it onto a", x, y + 156, GRAY);
             text("button (or double-click it).", x, y + 174, GRAY);
-            text("New texts: add them to src/text.c", x, y + 204, GRAY);
+            text("New texts: add a row to assets/Text/ui.csv", x, y + 204, GRAY);
             text("(enum in include/text.h), Reload.", x, y + 222, GRAY);
             return;
         }

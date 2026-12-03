@@ -16,7 +16,8 @@ typedef struct TextureAsset {
 
 typedef enum {
     TEX_NONE,
-    TEX_PLAYER,
+    TEX_PLAYER_IDLE,
+    TEX_PLAYER_WALK,
     TEX_TILESET_FLOOR,
     TEX_TILESET_FLOOR_DETAIL,
     TEX_TILESET_ELEMENT,

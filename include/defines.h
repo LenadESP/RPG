@@ -16,6 +16,8 @@
 #define HB_H 12
 #define START_X 327
 #define START_Y 846
+#define PLAYER_IDLE_FPS 2.0f
+#define PLAYER_WALK_FPS 10.0f
 
 //TAKEN FROM ----- CAMERA.C -----
 #define VIRTUAL_W 240

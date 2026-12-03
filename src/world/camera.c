@@ -41,3 +41,10 @@ void camera_update(Camera2D *cam, const Entity *player, int map_w, int map_h){
     };
 
 }
+
+Rectangle camera_visible_rect(Camera2D camera){
+    Vector2 top_left = GetScreenToWorld2D((Vector2){ 0, 0 }, camera);
+    Vector2 bottom_right = GetScreenToWorld2D((Vector2){ GetScreenWidth(), GetScreenHeight() }, camera);
+
+    return (Rectangle){ top_left.x, top_left.y, bottom_right.x - top_left.x, bottom_right.y - top_left.y };
+}

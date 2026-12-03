@@ -8,7 +8,8 @@
 //   include/texture.h   -> enum TextureId          (ids, in order)
 //   src/texture.c       -> texture_defs[]           (path, frame size, smooth)
 //   include/text.h      -> enum Language, enum TextId
-//   src/text.c          -> text_defs[] (the strings), font_path, font_charset
+//   assets/Text/ui.csv  -> the strings of every TXT_ id
+//   src/text.c          -> font_path, font_charset
 //   include/defines.h   -> CANVAS_WIDTH/HEIGHT, TEXT_OUTLINE_WIDTH, TEXT_SHADOW_OFFSET, FONT_LOAD_SIZE
 //   include/text.h + src/text.c + include/colors.h -> enum TextStyle, text_style_defs[]
 //   include/settings.h, include/canvas.h -> enum SettingId, enum WidgetType

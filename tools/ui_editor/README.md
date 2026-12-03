@@ -18,7 +18,8 @@ make test     # sin ventana: lee cada pantalla, la exporta, relee el export y co
 | `include/texture.h` | `enum TextureId` |
 | `src/texture.c` | `texture_defs[]`: ruta, frame, smooth |
 | `include/text.h` | `enum Language`, `enum TextId`, `enum TextStyle` |
-| `src/text.c` | `text_defs[]` (las frases), `text_style_defs[]`, `font_path`, `font_characters` |
+| `assets/Text/ui.csv` | las frases de cada `TXT_` (columnas es, en, eu) |
+| `src/text.c` | `text_style_defs[]`, `font_path`, `font_characters` |
 | `include/colors.h` | los `COLOR_*` de los estilos |
 | `include/settings.h`, `include/canvas.h` | `enum SettingId`, `enum WidgetType` |
 | `include/defines.h` | `CANVAS_WIDTH`, `CANVAS_HEIGHT`, `TEXT_OUTLINE_WIDTH`, `TEXT_SHADOW_OFFSET`, `FONT_LOAD_SIZE` |

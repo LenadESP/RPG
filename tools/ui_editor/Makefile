@@ -16,10 +16,10 @@ PREFIX  ?= $(HOME)/.local
 ROOT    := ../..
 
 SRCS := $(wildcard src/*.c)
-OBJS := $(patsubst src/%.c,$(BIN_DIR)/%.o,$(SRCS))
+OBJS := $(patsubst src/%.c,$(BIN_DIR)/%.o,$(SRCS)) $(BIN_DIR)/text_table.o
 
 CFLAGS := -std=c99 -Wall -Wextra -Wno-unused-parameter -g -O1 -MMD -MP \
-          -Isrc -Ivendor -I$(PREFIX)/include -D_DEFAULT_SOURCE
+          -Isrc -Ivendor -I$(PREFIX)/include -I$(ROOT)/include/ui -D_DEFAULT_SOURCE
 LIBS   := -L$(PREFIX)/lib -lraylib -lm -ldl -lpthread \
           -lX11 -lXrandr -lXinerama -lXcursor -lXi
 
@@ -40,6 +40,10 @@ $(BIN_DIR)/raygui_impl.o: src/raygui_impl.c | $(BIN_DIR)
 	$(CC) -std=c99 -O1 -w -Ivendor -I$(PREFIX)/include -c $< -o $@
 
 $(BIN_DIR)/%.o: src/%.c | $(BIN_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# the CSV reader the game uses too, so the editor and the game read ui.csv the same way
+$(BIN_DIR)/text_table.o: $(ROOT)/src/ui/text_table.c | $(BIN_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BIN_DIR):

@@ -2,7 +2,25 @@
 #include "parser.h"
 #include "texture.h"
 #include "raylib.h"
+#include <math.h>
 #include <stdlib.h>
+
+static const int VIEW_MARGIN_TILES = 1;
+
+static void axis_tile_range(float start, float length, int tile_count, int *first_tile, int *last_tile){
+    int first = (int)floorf(start / TILE_SIZE) - VIEW_MARGIN_TILES;
+    int last = (int)floorf((start + length) / TILE_SIZE) + VIEW_MARGIN_TILES;
+
+    if (first < 0) {
+        first = 0;
+    }
+    if (last > tile_count - 1) {
+        last = tile_count - 1;
+    }
+
+    *first_tile = first;
+    *last_tile = last;
+}
 
 void map_load(Map *map, const LayerDef *defs, int count, int lay_cut, const char *collision_path){
     
@@ -83,14 +101,18 @@ void map_unload(Map *map){
     map->layer_amount = 0;
 }
 
-void map_draw(const Map *map, int first, int last){
+void map_draw(const Map *map, int first, int last, Rectangle view){
+    int first_x, last_x, first_y, last_y;
+    axis_tile_range(view.x, view.width, map->w, &first_x, &last_x);
+    axis_tile_range(view.y, view.height, map->h, &first_y, &last_y);
+
     for (int l = first; l < last; l++) {
 
         const Layer *layer = &map->layers[l];
         TextureAsset asset = texture_get(layer->tex);
 
-        for (int y = 0; y < map->h; y++) {
-            for (int x = 0; x < map->w; x++) {
+        for (int y = first_y; y <= last_y; y++) {
+            for (int x = first_x; x <= last_x; x++) {
 
                 int n = layer->tiles[y * map->w + x];
 

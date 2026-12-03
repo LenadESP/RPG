@@ -1,11 +1,14 @@
 #include "text.h"
+#include "text_table.h"
 #include "canvas.h"
 #include "defines.h"
 #include "colors.h"
 
 #include "raylib.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <string.h>
 
 //Alagard, with the accents added by tools/font/add_accents.py (the original has none)
 static const char *font_path = "assets/Ui/Font/AlagardES.ttf";
@@ -15,54 +18,60 @@ static const char *font_characters =
     " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
     "áéíóúüñÁÉÍÓÚÜÑ¿¡";
 
-//If there's no translation, leave it out and the spanish one is used
-static const char *text_defs[TXT_COUNT][LANG_COUNT] = {
-    [TXT_PLAY]    = {[LANG_ES] = "Jugar",           [LANG_EN] = "Play",          [LANG_EU] = "Jolastu"},
-    [TXT_CONFIG]  = {[LANG_ES] = "Configuración",   [LANG_EN] = "Configuration", [LANG_EU] = "Konfigurazioa"},
-    [TXT_EXIT]    = {[LANG_ES] = "Salir del juego", [LANG_EN] = "Close game",    [LANG_EU] = "Itxi jokua"},
-    [TXT_RESUME]  = {[LANG_ES] = "Volver al juego", [LANG_EN] = "Resume",        [LANG_EU] = "Jokura itzuli"},
-    [TXT_TO_MENU] = {[LANG_ES] = "Salir al menú",   [LANG_EN] = "Exit to menu",  [LANG_EU] = "Menura itzuli"},
+static const char *ui_text_path = "assets/Text/ui.csv";
 
-    [TXT_GENERAL]       = {[LANG_ES] = "General",             [LANG_EN] = "General",        [LANG_EU] = "Orokorra"},
-    [TXT_VIDEO]         = {[LANG_ES] = "Vídeo",               [LANG_EN] = "Video",          [LANG_EU] = "Bideoa"},
-    [TXT_AUDIO]         = {[LANG_ES] = "Audio",               [LANG_EN] = "Audio",          [LANG_EU] = "Audioa"},
-    [TXT_CONTROLS]      = {[LANG_ES] = "Controles",           [LANG_EN] = "Controls",       [LANG_EU] = "Kontrolak"},
-    [TXT_LANGUAGE]      = {[LANG_ES] = "Idioma",              [LANG_EN] = "Language",       [LANG_EU] = "Hizkuntza"},
-    [TXT_APPLY]         = {[LANG_ES] = "Aplicar",             [LANG_EN] = "Apply",          [LANG_EU] = "Aplikatu"},
-    [TXT_CANCEL]        = {[LANG_ES] = "Cancelar",            [LANG_EN] = "Cancel",         [LANG_EU] = "Utzi"},
-    [TXT_RESET]         = {[LANG_ES] = "Restablecer",         [LANG_EN] = "Reset defaults", [LANG_EU] = "Lehenetsi"},
-    [TXT_SHOW_HINTS]    = {[LANG_ES] = "Mostrar ayudas",      [LANG_EN] = "Show hints",     [LANG_EU] = "Laguntzak erakutsi"},
-    [TXT_YES]           = {[LANG_ES] = "Sí",                  [LANG_EN] = "On",             [LANG_EU] = "Bai"},
-    [TXT_NO]            = {[LANG_ES] = "No",                  [LANG_EN] = "Off",            [LANG_EU] = "Ez"},
-    [TXT_TEXT_SPEED]    = {[LANG_ES] = "Velocidad del texto", [LANG_EN] = "Text speed",     [LANG_EU] = "Testuaren abiadura"},
-    [TXT_SLOW]          = {[LANG_ES] = "Lenta",               [LANG_EN] = "Slow",           [LANG_EU] = "Motela"},
-    [TXT_NORMAL]        = {[LANG_ES] = "Normal",              [LANG_EN] = "Normal",         [LANG_EU] = "Normala"},
-    [TXT_FAST]          = {[LANG_ES] = "Rápida",              [LANG_EN] = "Fast",           [LANG_EU] = "Azkarra"},
-    [TXT_DISPLAY_MODE]  = {[LANG_ES] = "Modo de pantalla",    [LANG_EN] = "Display mode",   [LANG_EU] = "Pantaila modua"},
-    [TXT_WINDOWED]      = {[LANG_ES] = "Ventana",             [LANG_EN] = "Windowed",       [LANG_EU] = "Leihoa"},
-    [TXT_FULLSCREEN]    = {[LANG_ES] = "Pantalla completa",   [LANG_EN] = "Fullscreen",     [LANG_EU] = "Pantaila osoa"},
-    [TXT_BORDERLESS]    = {[LANG_ES] = "Sin bordes",          [LANG_EN] = "Borderless",     [LANG_EU] = "Ertzik gabe"},
-    [TXT_BRIGHTNESS]    = {[LANG_ES] = "Brillo",              [LANG_EN] = "Brightness",     [LANG_EU] = "Distira"},
-    [TXT_MASTER_VOLUME] = {[LANG_ES] = "Volumen general",     [LANG_EN] = "Master volume",  [LANG_EU] = "Bolumen orokorra"},
-    [TXT_MUSIC]         = {[LANG_ES] = "Música",              [LANG_EN] = "Music",          [LANG_EU] = "Musika"},
-    [TXT_SOUND_EFFECTS] = {[LANG_ES] = "Efectos de sonido",   [LANG_EN] = "Sound effects",  [LANG_EU] = "Soinu efektuak"},
-    [TXT_INTERFACE]     = {[LANG_ES] = "Interfaz",            [LANG_EN] = "Interface",      [LANG_EU] = "Interfazea"},
-    [TXT_AMBIENCE]      = {[LANG_ES] = "Ambiente",            [LANG_EN] = "Ambience",       [LANG_EU] = "Giroa"},
-    [TXT_DIALOGUE]      = {[LANG_ES] = "Diálogos",            [LANG_EN] = "Dialogue",       [LANG_EU] = "Elkarrizketak"},
-    [TXT_MOVEMENT]      = {[LANG_ES] = "Movimiento",          [LANG_EN] = "Movement",       [LANG_EU] = "Mugimendua"},
-    [TXT_UP]            = {[LANG_ES] = "Arriba",              [LANG_EN] = "Up",             [LANG_EU] = "Gora"},
-    [TXT_DOWN]          = {[LANG_ES] = "Abajo",               [LANG_EN] = "Down",           [LANG_EU] = "Behera"},
-    [TXT_LEFT]          = {[LANG_ES] = "Izquierda",           [LANG_EN] = "Left",           [LANG_EU] = "Ezkerra"},
-    [TXT_RIGHT]         = {[LANG_ES] = "Derecha",             [LANG_EN] = "Right",          [LANG_EU] = "Eskuinera"},
-    [TXT_SKIP_LOADING]  = {[LANG_ES] = "Saltar carga",        [LANG_EN] = "Skip loading",   [LANG_EU] = "Karga saltatu"},
-    [TXT_PAUSE_GAME]    = {[LANG_ES] = "Pausar juego",        [LANG_EN] = "Pause game",     [LANG_EU] = "Jokoa pausatu"},
-    [TXT_PRESS_A_KEY]   = {[LANG_ES] = "Pulsa una tecla",     [LANG_EN] = "Press a key",    [LANG_EU] = "Sakatu tekla bat"},
-
-    //Each language is written in itself, so only the ES slot
-    [TXT_EUSKARA]    = {[LANG_ES] = "Euskara"},
-    [TXT_CASTELLANO] = {[LANG_ES] = "Castellano"},
-    [TXT_ENGLISH]    = {[LANG_ES] = "English"},
+//The name of each TextId, as it is written in ui.csv
+static const char *text_keys[TXT_COUNT] = {
+    [TXT_PLAY] = "TXT_PLAY",
+    [TXT_CONFIG] = "TXT_CONFIG",
+    [TXT_EXIT] = "TXT_EXIT",
+    [TXT_RESUME] = "TXT_RESUME",
+    [TXT_TO_MENU] = "TXT_TO_MENU",
+    [TXT_GENERAL] = "TXT_GENERAL",
+    [TXT_VIDEO] = "TXT_VIDEO",
+    [TXT_AUDIO] = "TXT_AUDIO",
+    [TXT_CONTROLS] = "TXT_CONTROLS",
+    [TXT_LANGUAGE] = "TXT_LANGUAGE",
+    [TXT_APPLY] = "TXT_APPLY",
+    [TXT_CANCEL] = "TXT_CANCEL",
+    [TXT_RESET] = "TXT_RESET",
+    [TXT_SHOW_HINTS] = "TXT_SHOW_HINTS",
+    [TXT_YES] = "TXT_YES",
+    [TXT_NO] = "TXT_NO",
+    [TXT_TEXT_SPEED] = "TXT_TEXT_SPEED",
+    [TXT_SLOW] = "TXT_SLOW",
+    [TXT_NORMAL] = "TXT_NORMAL",
+    [TXT_FAST] = "TXT_FAST",
+    [TXT_DISPLAY_MODE] = "TXT_DISPLAY_MODE",
+    [TXT_WINDOWED] = "TXT_WINDOWED",
+    [TXT_FULLSCREEN] = "TXT_FULLSCREEN",
+    [TXT_BORDERLESS] = "TXT_BORDERLESS",
+    [TXT_BRIGHTNESS] = "TXT_BRIGHTNESS",
+    [TXT_MASTER_VOLUME] = "TXT_MASTER_VOLUME",
+    [TXT_MUSIC] = "TXT_MUSIC",
+    [TXT_SOUND_EFFECTS] = "TXT_SOUND_EFFECTS",
+    [TXT_INTERFACE] = "TXT_INTERFACE",
+    [TXT_AMBIENCE] = "TXT_AMBIENCE",
+    [TXT_DIALOGUE] = "TXT_DIALOGUE",
+    [TXT_MOVEMENT] = "TXT_MOVEMENT",
+    [TXT_UP] = "TXT_UP",
+    [TXT_DOWN] = "TXT_DOWN",
+    [TXT_LEFT] = "TXT_LEFT",
+    [TXT_RIGHT] = "TXT_RIGHT",
+    [TXT_SKIP_LOADING] = "TXT_SKIP_LOADING",
+    [TXT_PAUSE_GAME] = "TXT_PAUSE_GAME",
+    [TXT_PRESS_A_KEY] = "TXT_PRESS_A_KEY",
+    [TXT_EUSKARA] = "TXT_EUSKARA",
+    [TXT_CASTELLANO] = "TXT_CASTELLANO",
+    [TXT_ENGLISH] = "TXT_ENGLISH",
 };
+
+//Longest text the table can hold, the end of the string included
+#define TEXT_MAX_LENGTH 256
+
+static char text_strings[TXT_COUNT][LANG_COUNT][TEXT_MAX_LENGTH];
+
+static bool missing_logged[TXT_COUNT][LANG_COUNT];
 
 typedef struct {
     float font_size;
@@ -111,14 +120,95 @@ void text_set_language(Language language){
     current_language = language;
 }
 
-const char *text_get(TextId id){
-    const char *text = text_defs[id][current_language];
-
-    if(text == NULL){
-        text = text_defs[id][LANG_ES];
+static TextId text_id_from_key(const char *key){
+    for (int id = 0; id < TXT_COUNT; id++) {
+        if (strcmp(text_keys[id], key) == 0) {
+            return id;
+        }
     }
 
-    return text;
+    return TXT_COUNT;
+}
+
+//One line of ui.csv: key;es;en;eu. The header and the comments are skipped
+static void load_text_line(char *line){
+    char *cells[LANG_COUNT + 1];
+    size_t length = strlen(line);
+
+    if(length > 0 && line[length - 1] == '\r'){
+        line[length - 1] = '\0';
+    }
+
+    //The byte order mark Excel adds at the start of the file
+    if(strncmp(line, "\xEF\xBB\xBF", 3) == 0){
+        line += 3;
+    }
+
+    if(line[0] == '#' || line[0] == '\0'){
+        return;
+    }
+
+    int count = text_table_split(line, cells, LANG_COUNT + 1);
+
+    if(strcmp(cells[0], "key") == 0){
+        return;
+    }
+
+    TextId id = text_id_from_key(cells[0]);
+
+    if(id == TXT_COUNT){
+        TraceLog(LOG_WARNING, "Text key %s in %s is not a TextId", cells[0], ui_text_path);
+        return;
+    }
+
+    //A column missing from the end of the line stays empty
+    for(int lang = 0; lang < LANG_COUNT && lang + 1 < count; lang++){
+        snprintf(text_strings[id][lang], TEXT_MAX_LENGTH, "%s", cells[lang + 1]);
+        text_table_unescape(text_strings[id][lang]);
+    }
+}
+
+void text_init(void){
+    char *content = LoadFileText(ui_text_path);
+
+    if(content == NULL){
+        TraceLog(LOG_WARNING, "Text file %s could not be read. Every text will show its key instead.", ui_text_path);
+        return;
+    }
+
+    char *line = content;
+
+    while(line != NULL){
+        char *line_end = strchr(line, '\n');
+
+        if(line_end != NULL){
+            *line_end = '\0';
+        }
+
+        load_text_line(line);
+
+        line = (line_end != NULL) ? line_end + 1 : NULL;
+    }
+
+    UnloadFileText(content);
+}
+
+const char *text_get(TextId id){
+    if(text_strings[id][current_language][0] != '\0'){
+        return text_strings[id][current_language];
+    }
+
+    //No translation for this language: the spanish one
+    if(text_strings[id][LANG_ES][0] != '\0'){
+        return text_strings[id][LANG_ES];
+    }
+
+    if(!missing_logged[id][current_language]){
+        missing_logged[id][current_language] = true;
+        TraceLog(LOG_WARNING, "Text %s has no string in language %d, showing its key", text_keys[id], current_language);
+    }
+
+    return text_keys[id];
 }
 
 void text_draw(const char *text, TextStyle style, Rectangle area, CanvasTransform transform){
