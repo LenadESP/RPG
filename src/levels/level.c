@@ -12,10 +12,31 @@ static void level_load(Level *level, const LevelDef *def){
     level->pixel_h = level->map.height * TILE_SIZE;
     level->music = def->music;
 
-    text_bank_load(&level->text, def->text_path);
+    if (def->text_path != NULL) {
+        text_bank_load(&level->text, def->text_path);
+    } else {
+        level->text = (TextBank){0};
+    }
 
     level->interactables = def->interactables;
     level->interactable_count = def->interactable_count;
+
+    level->exits = def->exits;
+    level->exit_count = def->exit_count;
+}
+
+//Done at full black: the old level goes, the new one comes with its music
+static void change_level(Level *level, Entity *player){
+    const LevelDef *def = level->next;
+
+    level_unload(level);
+    level_load(level, def);
+
+    player->x = def->player_x;
+    player->y = def->player_y;
+
+    music_play(level->music, MUSIC_FADE_SECONDS);
+    level->next = NULL;
 }
 
 void level_start(Level *level, Entity *player){
@@ -35,6 +56,52 @@ void level_unload(Level *level){
 
     level->pixel_w = 0;
     level->pixel_h = 0;
+}
+
+void level_update(Level *level, Entity *player){
+    if (level->fade == LEVEL_FADE_NONE) {
+        Rectangle box = collision_rect(player);
+
+        for (int i = 0; i < level->exit_count; i++) {
+            if (CheckCollisionRecs(box, level->exits[i].area)) {
+                level->next = level->exits[i].target;
+                level->fade = LEVEL_FADE_OUT;
+                break;
+            }
+        }
+        return;
+    }
+
+    float step = GetFrameTime() / LEVEL_FADE_SECONDS;
+
+    if (level->fade == LEVEL_FADE_OUT) {
+        level->fade_alpha += step;
+
+        if (level->fade_alpha >= 1.0f) {
+            level->fade_alpha = 1.0f;
+            change_level(level, player);
+            level->fade = LEVEL_FADE_IN;
+        }
+    } else {
+        level->fade_alpha -= step;
+
+        if (level->fade_alpha <= 0.0f) {
+            level->fade_alpha = 0.0f;
+            level->fade = LEVEL_FADE_NONE;
+        }
+    }
+}
+
+void level_draw_transition(const Level *level){
+    if (level->fade == LEVEL_FADE_NONE) {
+        return;
+    }
+
+    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, level->fade_alpha));
+}
+
+bool level_busy(const Level *level){
+    return level->fade != LEVEL_FADE_NONE;
 }
 
 Rectangle level_interact_reach(const Entity *player){

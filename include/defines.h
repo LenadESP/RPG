@@ -51,6 +51,7 @@
 
 //TAKEN FROM ----- MUSIC.C -----
 #define MUSIC_FADE_SECONDS 1.0f
+#define LEVEL_FADE_SECONDS 0.5f //each half of a level change: to black, then back
 #define MUSIC_DUCK_VOLUME 0.3f
 
 //TAKEN FROM ----- VOLUME.C -----

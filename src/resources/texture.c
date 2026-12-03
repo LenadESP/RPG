@@ -22,6 +22,9 @@ static const TextureDef texture_defs[TEX_COUNT] = {
     [TEX_TILESET_ELEMENT] = {"assets/Backgrounds/Tilesets/TilesetElement.png", 16, 16, 0, 0, false},
     [TEX_TILESET_NATURE] = {"assets/Backgrounds/Tilesets/TilesetNature.png", 16, 16, 0, 0, false},
     [TEX_TILESET_COLLISIONS] = {"assets/Backgrounds/Tilesets/TilesetLogic.png", 16, 16, 0, 0, false},
+    [TEX_TILESET_WATER] = {"assets/Backgrounds/Tilesets/TilesetWater.png", 16, 16, 0, 0, false},
+    [TEX_TILESET_HOUSE] = {"assets/Backgrounds/Tilesets/TilesetHouse.png", 16, 16, 0, 0, false},
+    [TEX_TILESET_VILLAGE_ABANDONED] = {"assets/Backgrounds/Tilesets/TilesetVillageAbandoned.png", 16, 16, 0, 0, false},
     
     [TEX_MAINMENU_BG]     = {"assets/Menus/MainMenu/sheets/background.png", 1672, 941, 0, 0, true},
     [TEX_MAINMENU_LOGO]   = {"assets/Menus/MainMenu/sheets/logo.png", 1443, 935, 0, 0, true},

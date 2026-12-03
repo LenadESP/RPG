@@ -42,9 +42,11 @@ edukia eta sistema grafikoak falta dira.
 | Kolisioak (AABB) | Eginda |
 | Texturak | Eginda |
 | Kamera | Eginda |
-| Animazioak | Egiteke |
+| Animazioak | Eginda |
 | *Tile* bidezko mapak | Egiten |
-| Elkarrizketa-sistema | Egiteke |
+| Mailak eta maila-aldaketa (fundituarekin) | Eginda |
+| Musika, mapa bakoitzeko bat | Eginda |
+| Elkarrizketa-sistema | Egiten |
 
 ---
 
@@ -62,8 +64,8 @@ hasieran erreserbatzen da.
 
 **Egitura.** Joko-egoera `main`-ean dago eta moduluek erakusleak (*pointers*) jasotzen
 dituzte; ez dago aldagai global ez *singleton*-ik. Modulu bakoitzak gauza bat egiten du:
-`input` teklatua irakurtzen du, `entity` entitateak mugitu eta marrazten ditu, `screen`
-marrazketaren ordena erabakitzen du.
+`input` teklatua irakurtzen du, `entity` entitateak mugitu eta marrazten ditu, `game`
+marrazketaren ordena erabakitzen du, eta `level`-ek maila kargatu eta aldatzen du.
 
 **Ezarpenak.** Menuak kopia bat editatzen du, eta *Aplikatu* sakatzean bakarrik pasatzen
 da jokora eta `settings.conf`-era (`gakoa: balioa`, lerro bakoitzeko bat). Lerro hutsak
@@ -73,6 +75,27 @@ erabiltzen dira.
 
 **Kolisioak.** AABB (*axis-aligned bounding box*) bidez, ardatz bakoitza bestearen
 ondoren ebatzita. Horri esker pertsonaia hormetan zehar irristatzen da, trabatu gabe.
+
+**Mailak.** Maila bakoitza bere buruaren jabe da: `src/levels/act_1/` karpetako fitxategi
+bakoitzak `LevelDef` bat du (`LEVEL_CAMINO_SUR`, `LEVEL_VALDORIA_PLAZA`), eta bertan
+daude mapako geruzak eta `layer_cut`-a, kolisio-fitxategia, musika (`MusicId`),
+hasierako puntua, testuen fitxategia (`text_path`), elkarreragin daitezkeen gauzak
+(`Interactable`, adibidez kartel bat) eta irteerak (`LevelExit`). Irteera bat
+laukizuzen bat da: jokalaria bertan sartzen denean, `level_update`-ek beste maila
+kargatzen du. Aldaketa `level.c`-n bertan egiten da, fundidu batekin: pantaila beltzera
+joaten da (`LEVEL_FADE_SECONDS`), maila zaharra deskargatu eta berria kargatzen da,
+musika aldatzen da, eta pantaila berriro argitzen da. Aldaketak irauten duen bitartean
+(`level_busy`) jokalaria ez da mugitzen, eta ezin da pausatu ez hitz egin.
+
+**Musika.** Pista bakoitzak `MusicId` bat du (`music.c`-ko `music_paths` taulan), eta
+`music_play`-ek bata bestearekin nahasten ditu (*crossfade*). Maila bakoitzak bere
+musika dakar; menuak berea du.
+
+**Testuak.** Testu guztiak CSV fitxategietan daude (`gakoa;es;en;eu`), ez kodean.
+Interfazearenak `assets/Text/ui.csv`-en; maila bakoitzarenak, haren `text_path`-ean
+(adibidez `assets/Text/act_1/camino_sur.csv`). Itzulpen bat falta bada, gaztelaniazkoa
+erabiltzen da. Elkarrizketak `E` teklarekin aurreratzen dira; *Auto* botoiak
+(edo ezarpenetako *Irakurketa automatikoa*) lerroak bakarrik pasatzen ditu.
 
 ---
 
@@ -147,13 +170,15 @@ dakartza, entregatzeko prest.
 ├── Makefile
 ├── README.md
 ├── src/              # iturburu-kodea (.c): main.c eta game.c, gainerakoa karpetetan
+│   ├── levels/       #   mailak (level.c) eta haien definizioak (act_1/)
+│   ├── conversation/ #   elkarrizketa-kutxa
 │   ├── world/        #   mapa, entitateak, jokalaria, kamera, talkak
 │   ├── ui/           #   canvas, testua, widget-ak
-│   ├── resources/    #   texturak, soinuak, bolumena
+│   ├── resources/    #   texturak, soinuak, musika, bolumena
 │   └── settings/     #   ezarpenak, .conf fitxategia, teklak
 ├── include/          # goiburuak (.h), src/-ren karpeta berdinekin
 ├── settings.conf     # ezarpen lehenetsiak
-├── assets/           # sprite-ak, tileset-ak, soinua
+├── assets/           # sprite-ak, tileset-ak, soinua, mapak (Maps/) eta testuak (Text/)
 ├── lib/raylib-win/   # raylib, Windows-erako cross-compilaziorako
 └── build/            # sortutako fitxategiak (ez dago bertsio-kontrolpean)
 ```
@@ -167,6 +192,7 @@ dakartza, entregatzeko prest.
 | `W` `A` `S` `D` | Mugitu |
 | `Enter` | Jokoa hasi |
 | `Esc` | Pausatu / jarraitu |
+| `E` | Kartel batekin hitz egin / elkarrizketa aurreratu |
 | `F11` | Pantaila osoa |
 | `F3` | *Debug* modua (ezin da aldatu) |
 

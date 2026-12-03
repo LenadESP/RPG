@@ -91,6 +91,8 @@ typedef struct {
 //Buttons and tabs get an outline, dialogue gets no effect, everything else a shadow. Not centered means left aligned
 static const TextStyleDef text_style_defs[TEXT_STYLE_COUNT] = {
     [TEXT_BUTTON]   = {48.0f, true,  TEXT_EFFECT_OUTLINE, COLOR_CREAM},
+    [TEXT_TOGGLE]   = {28.0f, true,  TEXT_EFFECT_OUTLINE, COLOR_GOLD},
+    [TEXT_TOGGLE_OFF] = {28.0f, true,  TEXT_EFFECT_OUTLINE, COLOR_FADED_BROWN},
     [TEXT_TAB]      = {40.0f, true,  TEXT_EFFECT_OUTLINE, COLOR_CREAM},
     [TEXT_HEADER]   = {40.0f, false, TEXT_EFFECT_SHADOW,  COLOR_CREAM},
     [TEXT_LABEL]    = {32.0f, false, TEXT_EFFECT_SHADOW,  COLOR_CREAM},

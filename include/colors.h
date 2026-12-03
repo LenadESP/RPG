@@ -7,5 +7,6 @@
 #define COLOR_CLASH_RED   {230,  70,  60, 255}
 #define COLOR_DARK_PURPLE { 29,   5,  28, 255}
 #define COLOR_INK_BROWN   { 46,  32,  28, 255}
+#define COLOR_GOLD        {230, 185,  70, 255}
 
 #endif

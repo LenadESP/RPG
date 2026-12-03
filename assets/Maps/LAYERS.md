@@ -22,7 +22,8 @@ Each map folder also has `<map>_preview.png`: a crisp 2x render (32 px per tile)
 | 5 | AbovePlayer | `TilesetNature.png` | 24 |
 | 6 | Collision | `TilesetLogic.png` | 8 |
 
-Spawn: tile (20, 51). Exit to Valdoria: north edge, road at x = 19..21.
+Spawn: (327, 846) px, the feet on tile (20, 52). Exit to Valdoria: north edge, road at x = 19..21
+(the exit zone is 2 tiles wider on each side: x = 17..23 of row 0).
 
 ## valdoria_plaza (91 x 90)
 
@@ -42,11 +43,21 @@ Spawn: tile (20, 51). Exit to Valdoria: north edge, road at x = 19..21.
 | 11 | Collision | `TilesetLogic.png` | 8 |
 
 Entry from camino_sur: south edge, road at x = 44..46. West/east roads are blocked for now.
+Exit back to camino_sur: x = 42..48 of the last row (89). Spawn: (720, 1380) px, provisional.
 
 ## Unique tilesets to load
 
 `TilesetFloor`, `TilesetFloorDetail`, `TilesetElement`, `TilesetNature`, `TilesetLogic`
 (both maps), plus `TilesetWater`, `TilesetHouse`, `TilesetVillageAbandoned` (Valdoria).
 `TilesetLogic` is only needed if you want to draw collision in debug mode.
+
+## In the code
+
+Each map is a `LevelDef` in `src/levels/act_1/level_<map>.c`: its `layers` table (same order
+as above, without Collision), `layer_cut` (how many layers go under the player: 4 in
+camino_sur, 7 in valdoria_plaza), `collision_path`, `music`, spawn (`player_x`, `player_y`),
+`text_path`, `interactables` and `exits`. Exits are `LevelExit` zones in pixels; walking
+into one makes `level_update` fade to black and load the `target` level.
+A new tileset needs its `TextureId` in `texture.h` and its path in `texture.c`.
 
 Note: `TilesetFloor.png` is 417 px tall, so its last pixel row is ignored (26 rows).

@@ -7,8 +7,8 @@
 #include <string.h>
 
 //The box at the bottom of the canvas, and the text inside it
-static const Rectangle conversation_box = {160.0f, 730.0f, 1352.0f, 160.0f};
-static const Rectangle conversation_text_area = {200.0f, 730.0f, 1272.0f, 160.0f};
+static const Rectangle conversation_box = {160.0f, 670.0f, 1352.0f, 220.0f};
+static const Rectangle conversation_text_area = {200.0f, 700.0f, 1272.0f, 160.0f};
 
 //Border of DialogueBoxSimple.png, measured in its own pixels (6 of frame, the corners curve until 8)
 static const int dialogue_box_border_px = 8;
@@ -31,7 +31,7 @@ static const float autoread_waits[] = {
 };
 
 //Small button in the top right corner of the box, straddling its top edge
-static const Rectangle autoread_button_area = {1368.0f, 708.0f, 120.0f, 44.0f};
+static const Rectangle autoread_button_area = {1368.0f, 648.0f, 120.0f, 44.0f};
 
 static bool has_next_line(const Conversation *conversation){
     return conversation->line + 1 < conversation->def->line_count;
@@ -183,15 +183,17 @@ void conversation_draw(const Conversation *conversation, CanvasTransform transfo
     DrawTextureNPatch(frame, frame_info, canvas_to_screen(conversation_box, transform), (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
     text_draw(conversation->shown_text, TEXT_DIALOGUE, conversation_text_area, transform);
 
-    Vector2 mouse_canvas = canvas_mouse(transform);
-    CanvasElement autoread_button = {TEX_MAINMENU_NBUTTON, autoread_button_area, true, TEX_MAINMENU_HBUTTON};
-    canvas_draw_elements(&autoread_button, 1, mouse_canvas, transform);
-
-    TextStyle autoread_style = TEXT_MUTED;
+    //With autoread on, the button stays in its hover look even without the mouse on it
+    TextureId autoread_texture = TEX_MAINMENU_NBUTTON;
+    TextStyle autoread_style = TEXT_TOGGLE_OFF;
 
     if (settings_get(SETTING_AUTOREAD)) {
-        autoread_style = TEXT_BUTTON;
+        autoread_texture = TEX_MAINMENU_HBUTTON;
+        autoread_style = TEXT_TOGGLE;
     }
+
+    CanvasElement autoread_button = {autoread_texture, autoread_button_area, true, TEX_MAINMENU_HBUTTON};
+    canvas_draw_elements(&autoread_button, 1, canvas_mouse(transform), transform);
 
     text_draw(text_get(TXT_AUTOREAD_BUTTON), autoread_style, autoread_button_area, transform);
 }

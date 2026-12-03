@@ -21,7 +21,7 @@ Sacado del tablero el 26/11/2026 y actualizado el 27/11/2026, después de la fue
   - Las acciones de los botones van a pelo, por índice: **no se reabre**. Los widgets no usan índices: cada uno dice qué ajuste toca.
   - Helpers en `canvas.c`: `canvas_get_transform` (escala + offset en un `CanvasTransform`), `canvas_mouse`, `canvas_draw_texture`, `canvas_draw_elements` y `canvas_draw_texts`. Todos los menús los usan.
 - **Textos**:
-  - `text_defs[TXT_X][LANG_X]` en `text.c`; si falta una traducción se usa `LANG_ES`. Fuente Alagard (`AlagardES.ttf`, con los acentos añadidos por `tools/font/add_accents.py`).
+  - Los textos ya no están en C: los de la UI van en `assets/Text/ui.csv` (`clave;es;en;eu`, la clave es el nombre del `TextId`) y los de cada nivel en el csv de su `text_path` (p. ej. `assets/Text/act_1/camino_sur.csv`), leído con `text_bank_load`. Si falta una traducción se usa `LANG_ES`. Fuente Alagard (`AlagardES.ttf`, con los acentos añadidos por `tools/font/add_accents.py`).
   - Estilos en `text_style_defs`: tamaño, centrado o a la izquierda, contorno (botones) o sombra (el resto), y color.
   - Los colores van con nombre en `colors.h`, **nunca RGB a pelo**.
 - **Widgets** (`widget.c`): slider, checkbox, desplegable, radio y tecla. El desplegable abierto se dibuja encima de todo y se come el clic.
@@ -35,7 +35,7 @@ Sacado del tablero el 26/11/2026 y actualizado el 27/11/2026, después de la fue
 - **Audio**: `sound.c` y `music.c` son hermanos, no capas. `main` hace el `InitAudioDevice`. Seis canales en `volume.c`, puestos por los sliders de la config. Un audio que falta es warning, nunca fatal.
 - **Parámetros**: los internos en `defines.h` (macros con prefijo de familia). La config de usuario va aparte, en runtime (`settings.conf`).
 - **Carpetas**:
-  - `src/` e `include/` tienen las mismas subcarpetas: `world/`, `ui/`, `resources/` y `settings/`. `main.c` y `game.c` se quedan arriba.
+  - `src/` e `include/` tienen las mismas subcarpetas: `world/`, `ui/`, `resources/`, `settings/`, `levels/` (con `act_1/`) y `conversation/`. `main.c` y `game.c` se quedan arriba.
   - El Makefile compila cualquier `.c` y mete todas las carpetas de `include/` en `-I`, así que los `#include` van sin carpeta.
 - **Release**: **embeber assets DESCARTADO**. `make win` saca `build/game.zip` con el exe, `settings.conf`, README, LICENSE y **solo los assets cuya ruta `"assets/..."` aparece en `src/`** (~7 MB). Si falta uno, `make` se para. Una ruta montada en runtime hay que meterla en `EXTRA_ASSETS`.
 - **Criterio general**: merece arquitectura lo que se va a volver a tocar; lo que se escribe una vez y se olvida, no.
@@ -44,24 +44,20 @@ Sacado del tablero el 26/11/2026 y actualizado el 27/11/2026, después de la fue
 
 ## 🔨 On it
 
-- **`music.c`**: sin empezar (`sound.c` ya está hecho, con 3 sonidos de menú). El diseño está cerrado:
-  - `play_music(id, segundos_de_fade)`, con el fade en tiempo de frame, no en ticks.
-  - Una sola ranura saliente: si llega otra transición, se corta en seco.
-  - INVARIANTE: parar antes de reproducir (fatal en dev, warning en release).
-  - Falta decidir dónde va el `UpdateMusicStream` de cada frame.
+- **`music.c`**: hecho. `music_play(id, segundos_de_fade)` con una sola ranura saliente, `music_duck` en la pausa y `music_update` cada frame desde `main`. Cada pista es un `MusicId` (`MUSIC_MENU`, `MUSIC_CAMINO_SUR`, `MUSIC_VALDORIA_PLAZA`) y cada nivel lleva la suya en su `LevelDef`.
   - Recuerda: `assets/Audio/` está en `.gitignore`, así que un clon limpio arranca mudo y **no es un bug**. Ojo: **el zip de `make win` tampoco llevará audio** si se compila desde un clon limpio.
 
 ---
 
 ## 📋 TODO
 
-1. **`level.c`**: desbloqueada, ya hay dos mapas (`camino_sur`, `valdoria_plaza`). Tiene que llevar la tabla de capas y el `layer_cut` de cada nivel, que hoy están a pelo en main. El cambio de nivel se marca con un flag y se ejecuta en el frame siguiente, para evitar el use-after-free. Volver al menú tiene que descargar el nivel.
+1. **`level.c`**: hecho en su mayor parte. Cada nivel es un `LevelDef` autocontenido (capas, `layer_cut`, colisión, música, spawn, `text_path`, interactuables y salidas). Las salidas son zonas `LevelExit`: al pisarlas, `level_update` hace un fundido a negro (`LEVEL_FADE_SECONDS`), cambia de nivel con el negro a tope y vuelve a aclarar; mientras, `level_busy` bloquea movimiento, pausa e interacción. Pendiente: `main.c` aún pasa `&level.map` a `player_update`, `game_draw`, `game_pause_draw` y `game_settings_draw`; volver al menú no descarga el nivel; el spawn de cada nivel es uno solo, así que al volver a camino_sur se aparece en su inicio y no junto a la salida.
 2. **Animaciones**: a 10 fps. Falta decidir si avanzan por ticks o por segundos, y si el offset es por textura o por frame. Solo hacen falta Walk e Idle.
 3. **Debug overlay**: FPS, frame time y % de CPU sobre 16,67 ms, en espacio de pantalla y detrás de F3.
 4. **Rewrite del movimiento**: drag e inercia, con `vx`/`vy` como estado y el input como aceleración. Candidato a Navidades, y después del overlay.
 5. **Entidades interactuables**: sin decidir si van con enum, bitflags o puntero a función, ni cómo se detecta la interacción.
 6. **Historia**: está escrita en `Story/`. Falta trocearla en `text_defs` (ya existe la tabla), decidir cuánta entra y **decidir el combate**, que está completamente abierto y es la pieza más grande que queda.
-7. **Usar las ayudas y la velocidad del texto**: los ajustes ya existen y se guardan, pero nadie los lee todavía. Se leerán con `settings_get(SETTING_SHOW_HINTS)` y `settings_get(SETTING_TEXT_SPEED)` cuando haya diálogos.
+7. **Ajustes de texto**: hecho. El ajuste de ayudas (`show_hints`) ya no existe. La conversación lee `SETTING_TEXT_SPEED` y `SETTING_AUTOREAD` (lectura automática, también con el botón *Auto* de la caja de diálogo), y la tecla de interactuar es `SETTING_KEY_INTERACT` (E por defecto).
 8. **Release**:
    - `ChangeDirectory(GetApplicationDirectory())` al arrancar, que ahora importa también para encontrar `settings.conf`.
    - Probar el zip desde una carpeta cualquiera.
@@ -109,12 +105,12 @@ Sacado del tablero el 26/11/2026 y actualizado el 27/11/2026, después de la fue
 - **Código**: `defines.h`, rename de screen → game (archivos y include guard).
 - **Menús**: pantalla de carga con artefactos, menú principal y de pausa con letterbox, y `sound.c` + `volume.c` con sonidos de hover, aceptar y cancelar.
 - **Player encima de las entidades**: arreglado.
-- **Sistema de textos (ES/EN/EU)**: tablas en C en vez del fichero `indice|texto` que se planeó, con la fuente Alagard + acentos, estilos de texto y `colors.h`. Los 15 sprites de texto se borraron.
+- **Sistema de textos (ES/EN/EU)**: empezó con tablas en C y hoy vive en CSV (`ui.csv` y uno por nivel), con la fuente Alagard + acentos, estilos de texto y `colors.h`. Los 15 sprites de texto se borraron.
 - **Menú de configuración completo**, con cinco pestañas:
-  - General: ayudas y velocidad del texto.
+  - General: velocidad del texto y lectura automática.
   - Vídeo: modo de pantalla (ventana, completa o sin bordes) y brillo, con un mínimo real del 20%.
   - Audio: los 6 canales.
-  - Controles: 7 teclas reasignables, con las repetidas en rojo y Esc para cancelar.
+  - Controles: 8 teclas reasignables (la última, interactuar), con las repetidas en rojo y Esc para cancelar.
   - Idioma: euskera por defecto.
   - Abajo, Aplicar, Cancelar y Restablecer. Se abre desde el menú y desde la pausa.
   - Se hizo con sliders de verdad en vez de los botones +/− que se habían planeado.

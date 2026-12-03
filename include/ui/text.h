@@ -68,6 +68,8 @@ typedef enum {
 
 typedef enum {
     TEXT_BUTTON,
+    TEXT_TOGGLE,
+    TEXT_TOGGLE_OFF,
     TEXT_TAB,
     TEXT_HEADER,
     TEXT_LABEL,

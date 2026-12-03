@@ -1,4 +1,5 @@
 #include "level_camino_sur.h"
+#include "level_valdoria_plaza.h"
 
 static const LayerDef camino_sur_layers[] = {
     { "assets/Maps/camino_sur/camino_sur_Ground.csv", TEX_TILESET_FLOOR        },
@@ -23,6 +24,11 @@ static const Interactable camino_sur_interactables[] = {
     { {368.0f, 752.0f, 16.0f, 16.0f}, &camino_sur_sign },
 };
 
+//North edge, the road at tiles 19..21 of row 0, plus 2 tiles on each side
+static const LevelExit camino_sur_exits[] = {
+    { {272.0f, 0.0f, 112.0f, 16.0f}, &LEVEL_VALDORIA_PLAZA },
+};
+
 const LevelDef LEVEL_CAMINO_SUR = {
     .layers = camino_sur_layers,
     .layer_count = sizeof(camino_sur_layers) / sizeof(camino_sur_layers[0]),
@@ -34,4 +40,6 @@ const LevelDef LEVEL_CAMINO_SUR = {
     .text_path = "assets/Text/act_1/camino_sur.csv",
     .interactables = camino_sur_interactables,
     .interactable_count = sizeof(camino_sur_interactables) / sizeof(camino_sur_interactables[0]),
+    .exits = camino_sur_exits,
+    .exit_count = sizeof(camino_sur_exits) / sizeof(camino_sur_exits[0]),
 };

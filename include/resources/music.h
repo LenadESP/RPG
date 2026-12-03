@@ -6,6 +6,7 @@
 typedef enum {
     MUSIC_MENU,
     MUSIC_CAMINO_SUR,
+    MUSIC_VALDORIA_PLAZA,
     MUSIC_COUNT
 } MusicId;
 

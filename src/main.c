@@ -99,6 +99,13 @@ int main(void) {
         input_poll_player(&player_input);
         input_poll_ui(&ui_input);
 
+        //While the level changes the player stands still and cannot pause or talk
+        if (level_busy(&level)) {
+            player_input = (PlayerInput){0};
+            ui_input.pause_game = false;
+            ui_input.interact = false;
+        }
+
         //While a key is being rebound, every key belongs to that
         if (widget_waiting_for_key()) {
             ui_input = (UIInput){0};
@@ -170,6 +177,8 @@ int main(void) {
                 accumulator -= tick_duration;
             }
 
+            level_update(&level, player);
+
             for (int i = 0; i < MAX_ENTITIES; i++) {
                 if (entities[i].active) {
                     animation_update(&entities[i], GetFrameTime());
@@ -204,6 +213,8 @@ int main(void) {
                 if (level_interactable_at(&level, level_interact_reach(player)) != NULL){
                     game_interact_hint_draw(player, &camera);
                 }
+
+                level_draw_transition(&level);
                 break;
             }
 
