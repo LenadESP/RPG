@@ -23,11 +23,14 @@ CanvasTransform canvas_get_transform(void){
 // Mouse comes in screen space. Undo the transform so it speaks canvas and
 // every rect in the tables can be used as written.
 // Subtract the offset FIRST, then divide.
-Vector2 canvas_mouse(CanvasTransform transform){
-    Vector2 mouse = GetMousePosition();
-    Vector2 mouse_canvas = {(mouse.x - transform.offset_x) / transform.scale, (mouse.y - transform.offset_y) / transform.scale};
+Vector2 canvas_from_screen(Vector2 screen, CanvasTransform transform){
+    Vector2 canvas_point = {(screen.x - transform.offset_x) / transform.scale, (screen.y - transform.offset_y) / transform.scale};
 
-    return mouse_canvas;
+    return canvas_point;
+}
+
+Vector2 canvas_mouse(CanvasTransform transform){
+    return canvas_from_screen(GetMousePosition(), transform);
 }
 
 Rectangle canvas_to_screen(Rectangle area, CanvasTransform transform)

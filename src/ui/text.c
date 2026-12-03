@@ -60,7 +60,9 @@ static const char *text_keys[TXT_COUNT] = {
     [TXT_RIGHT] = "TXT_RIGHT",
     [TXT_SKIP_LOADING] = "TXT_SKIP_LOADING",
     [TXT_PAUSE_GAME] = "TXT_PAUSE_GAME",
+    [TXT_INTERACT] = "TXT_INTERACT",
     [TXT_PRESS_A_KEY] = "TXT_PRESS_A_KEY",
+    [TXT_PRESS_INTERACT] = "TXT_PRESS_INTERACT",
     [TXT_EUSKARA] = "TXT_EUSKARA",
     [TXT_CASTELLANO] = "TXT_CASTELLANO",
     [TXT_ENGLISH] = "TXT_ENGLISH",
@@ -120,6 +122,10 @@ void text_set_language(Language language){
     current_language = language;
 }
 
+Language text_get_language(void){
+    return current_language;
+}
+
 static TextId text_id_from_key(const char *key){
     for (int id = 0; id < TXT_COUNT; id++) {
         if (strcmp(text_keys[id], key) == 0) {
@@ -133,24 +139,9 @@ static TextId text_id_from_key(const char *key){
 //One line of ui.csv: key;es;en;eu. The header and the comments are skipped
 static void load_text_line(char *line){
     char *cells[LANG_COUNT + 1];
-    size_t length = strlen(line);
+    int count = text_table_read_row(line, cells, LANG_COUNT + 1);
 
-    if(length > 0 && line[length - 1] == '\r'){
-        line[length - 1] = '\0';
-    }
-
-    //The byte order mark Excel adds at the start of the file
-    if(strncmp(line, "\xEF\xBB\xBF", 3) == 0){
-        line += 3;
-    }
-
-    if(line[0] == '#' || line[0] == '\0'){
-        return;
-    }
-
-    int count = text_table_split(line, cells, LANG_COUNT + 1);
-
-    if(strcmp(cells[0], "key") == 0){
+    if(count == 0){
         return;
     }
 
@@ -176,39 +167,39 @@ void text_init(void){
         return;
     }
 
-    char *line = content;
+    char *position = content;
+    char *line = text_table_next_line(&position);
 
     while(line != NULL){
-        char *line_end = strchr(line, '\n');
-
-        if(line_end != NULL){
-            *line_end = '\0';
-        }
-
         load_text_line(line);
-
-        line = (line_end != NULL) ? line_end + 1 : NULL;
+        line = text_table_next_line(&position);
     }
 
     UnloadFileText(content);
 }
 
+const char *text_pick_translation(const char *key, const char *spanish, const char *translation, bool *warned){
+    if(translation[0] != '\0'){
+        return translation;
+    }
+
+    bool has_spanish = spanish[0] != '\0';
+
+    if(!*warned){
+        *warned = true;
+
+        if(has_spanish){
+            TraceLog(LOG_WARNING, "Text %s has no string in this language, using spanish", key);
+        } else {
+            TraceLog(LOG_WARNING, "Text %s has no string in any language, showing its key", key);
+        }
+    }
+
+    return has_spanish ? spanish : key;
+}
+
 const char *text_get(TextId id){
-    if(text_strings[id][current_language][0] != '\0'){
-        return text_strings[id][current_language];
-    }
-
-    //No translation for this language: the spanish one
-    if(text_strings[id][LANG_ES][0] != '\0'){
-        return text_strings[id][LANG_ES];
-    }
-
-    if(!missing_logged[id][current_language]){
-        missing_logged[id][current_language] = true;
-        TraceLog(LOG_WARNING, "Text %s has no string in language %d, showing its key", text_keys[id], current_language);
-    }
-
-    return text_keys[id];
+    return text_pick_translation(text_keys[id], text_strings[id][LANG_ES], text_strings[id][current_language], &missing_logged[id][current_language]);
 }
 
 void text_draw(const char *text, TextStyle style, Rectangle area, CanvasTransform transform){

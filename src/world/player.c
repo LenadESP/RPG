@@ -19,8 +19,6 @@ static const AnimationSet player_animations = {
 
 Entity player_init(void){
     Entity player = {
-        .x = START_X,
-        .y = START_Y,
         .hb_w = HB_W,
         .hb_h = HB_H,
         .vel = PLAYER_VEL,

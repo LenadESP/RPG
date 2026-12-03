@@ -14,6 +14,7 @@ typedef struct UIInput {
     bool fullscreen;
     bool skip_loading;
     bool pause_game;
+    bool interact;
     bool debug_mode;
 } UIInput;
 

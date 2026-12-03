@@ -6,7 +6,9 @@
 #include "raylib.h"
 #include "camera.h"
 #include "texture.h"
-#include "map.h"
+#include "level.h"
+#include "conversation.h"
+#include "collision.h"
 #include "sound.h"
 #include "music.h"
 #include "text.h"
@@ -28,6 +30,7 @@ static void set_menu(void);
 static void open_settings(void);
 static void close_settings(void);
 static void close_game(void);
+static void set_conversation(void);
 
 //NOTICE: close game and game shutdown are NOT the same. close game just sends the closing signal, and game shutdown handles the actual logic.
 
@@ -43,7 +46,8 @@ typedef enum {
         GAME_PLAYING,   
         GAME_PAUSED,
         GAME_LOADING,
-        GAME_SETTINGS
+        GAME_SETTINGS,
+        GAME_CONVERSATION
 } GameState;
 
 //Set the initial screen state to be the menu
@@ -52,21 +56,13 @@ static GameState game_state = GAME_LOADING;
 //Settings opens from the menu or the pause, and closing goes back there
 static GameState state_before_settings = GAME_MENU;
 
+//The level being played: its map, its size in pixels and its music
+static Level level = {0};
+
 int main(void) {
     //Initialize some variables
     PlayerInput player_input = {0};
     UIInput ui_input = {0};
-    Map map = {0};
-
-    const LayerDef camino_sur_layers[] = {
-        { "assets/Maps/camino_sur/camino_sur_Ground.csv", TEX_TILESET_FLOOR        },
-        { "assets/Maps/camino_sur/camino_sur_Decor.csv",  TEX_TILESET_FLOOR_DETAIL },
-        { "assets/Maps/camino_sur/camino_sur_Props.csv",  TEX_TILESET_ELEMENT  },
-        { "assets/Maps/camino_sur/camino_sur_Trees.csv",  TEX_TILESET_NATURE  },
-        { "assets/Maps/camino_sur/camino_sur_AbovePlayer.csv", TEX_TILESET_NATURE},
-    };
-
-    const char *collision_path = "assets/Maps/camino_sur/camino_sur_Collision.csv";
 
     bool debug = false;
 
@@ -100,11 +96,7 @@ int main(void) {
     font_load();
     text_init();
     settings_init();
-    map_load(&map, camino_sur_layers, sizeof(camino_sur_layers) / sizeof(camino_sur_layers[0]), 4, collision_path);
-
-    //Calculate map height and width in pixels
-    int map_h = map.h * TILE_SIZE;
-    int map_w = map.w * TILE_SIZE;
+    level_start(&level, player);
 
     //Reset timer
     lastTime = GetTime();
@@ -139,6 +131,24 @@ int main(void) {
             close_settings();
         }
 
+        //Interact: standing by a sign starts its conversation, and the next press moves it on.
+        //else if, so the press that opens a conversation does not also advance it
+        if (ui_input.interact && game_state == GAME_PLAYING){
+            const ConversationDef *conversation_def = level_interactable_at(&level, level_interact_reach(player));
+
+            if (conversation_def != NULL){
+                conversation_start(&level.conversation, conversation_def, &level.text);
+                set_conversation();
+            }
+
+        } else if (ui_input.interact && game_state == GAME_CONVERSATION){
+            conversation_advance(&level.conversation);
+
+            if (!conversation_active(&level.conversation)){
+                set_playing();
+            }
+        }
+
         //Accumulator's logic
         double currentTime = GetTime();
         double delta = currentTime - lastTime;
@@ -152,7 +162,7 @@ int main(void) {
 
         if(game_state == GAME_PLAYING){
             while (accumulator >= TICK_DURATION) {
-                player_update(player, player_input, TICK_DURATION, entities, MAX_ENTITIES, &map);
+                player_update(player, player_input, TICK_DURATION, entities, MAX_ENTITIES, &level.map);
                 tick_count++;
                 accumulator -= TICK_DURATION;
             }
@@ -173,7 +183,7 @@ int main(void) {
         ClearBackground(BLACK);
         
         //Update camera
-        camera_update(&camera, player, map_w, map_h);
+        camera_update(&camera, player, level.pixel_w, level.pixel_h);
 
         switch (game_state) {
             case GAME_MENU: {
@@ -182,12 +192,22 @@ int main(void) {
             }
 
             case GAME_PLAYING: {
-                game_draw(entities, MAX_ENTITIES, debug, &camera, &map);
+                game_draw(entities, MAX_ENTITIES, debug, &camera, &level.map);
+
+                if (level_interactable_at(&level, level_interact_reach(player)) != NULL){
+                    game_interact_hint_draw(player, &camera);
+                }
                 break;
             }
-            
+
+            case GAME_CONVERSATION: {
+                game_draw(entities, MAX_ENTITIES, debug, &camera, &level.map);
+                conversation_draw(&level.conversation, canvas_get_transform());
+                break;
+            }
+
             case GAME_PAUSED: {
-                game_pause_draw(entities, MAX_ENTITIES, debug, &camera, &map, set_playing, open_settings, set_menu);
+                game_pause_draw(entities, MAX_ENTITIES, debug, &camera, &level.map, set_playing, open_settings, set_menu);
                 break;
             }
             case GAME_LOADING: {
@@ -196,7 +216,7 @@ int main(void) {
             }
             case GAME_SETTINGS: {
                 bool opened_from_pause = (state_before_settings == GAME_PAUSED);
-                game_settings_draw(entities, MAX_ENTITIES, debug, &camera, &map, opened_from_pause, close_settings);
+                game_settings_draw(entities, MAX_ENTITIES, debug, &camera, &level.map, opened_from_pause, close_settings);
                 break;
             }
         }   
@@ -212,7 +232,7 @@ int main(void) {
 
         EndDrawing();
     }
-    map_unload(&map);
+    level_unload(&level);
     //also calls exit()
     return 0;
 }
@@ -235,7 +255,7 @@ void set_playing(void){
     lastTime = GetTime();
     accumulator = 0;
     game_state = GAME_PLAYING;
-    music_play(MUSIC_CAMINO, MUSIC_FADE_SECONDS);
+    music_play(level.music, MUSIC_FADE_SECONDS);
     music_duck(false);
 }
 void set_paused(void){
@@ -250,6 +270,11 @@ void set_menu(void){
     game_state = GAME_MENU;
     music_play(MUSIC_MENU, MUSIC_FADE_SECONDS);
     music_duck(false);
+}
+void set_conversation(void){
+    lastTime = GetTime();
+    accumulator = 0;
+    game_state = GAME_CONVERSATION;
 }
 void open_settings(void){
     //Whatever was left unapplied last time is thrown away

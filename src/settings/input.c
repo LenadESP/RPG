@@ -15,4 +15,5 @@ void input_poll_ui(UIInput *ui_input){
     ui_input->debug_mode = IsKeyPressed(KEY_F3); //Not in the settings on purpose
     ui_input->skip_loading = IsKeyPressed(settings_get(SETTING_KEY_SKIP_LOADING));
     ui_input->pause_game = IsKeyPressed(settings_get(SETTING_KEY_PAUSE_GAME));
+    ui_input->interact = IsKeyPressed(settings_get(SETTING_KEY_INTERACT));
 }

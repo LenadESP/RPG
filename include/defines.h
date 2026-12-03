@@ -14,8 +14,6 @@
 #define PLAYER_VEL 130
 #define HB_W 8
 #define HB_H 12
-#define START_X 327
-#define START_Y 846
 #define PLAYER_IDLE_FPS 2.0f
 #define PLAYER_WALK_FPS 10.0f
 
@@ -58,5 +56,8 @@
 
 //TAKEN FROM ----- VOLUME.C -----
 #define MIN_VOLUME_DB -40.0f
+
+//INTERACT: how far past the player's box an interactable still counts as close enough
+#define INTERACT_REACH (TILE_SIZE / 2)
 
 #endif

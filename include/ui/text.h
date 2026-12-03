@@ -53,7 +53,9 @@ typedef enum {
     TXT_RIGHT,
     TXT_SKIP_LOADING,
     TXT_PAUSE_GAME,
+    TXT_INTERACT,
     TXT_PRESS_A_KEY,
+    TXT_PRESS_INTERACT,
     TXT_EUSKARA,
     TXT_CASTELLANO,
     TXT_ENGLISH,
@@ -76,7 +78,11 @@ void font_load(void);
 void font_unload(void);
 void text_init(void);
 void text_set_language(Language language);
+Language text_get_language(void);
 const char *text_get(TextId id);
+
+//The translation, or the spanish text when there is none, or the key. Logs the missing one once per warned flag
+const char *text_pick_translation(const char *key, const char *spanish, const char *translation, bool *warned);
 void text_draw(const char *text, TextStyle style, Rectangle area, CanvasTransform transform);
 
 #endif

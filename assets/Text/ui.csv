@@ -37,7 +37,9 @@ TXT_LEFT;Izquierda;Left;Ezkerra
 TXT_RIGHT;Derecha;Right;Eskuinera
 TXT_SKIP_LOADING;Saltar carga;Skip loading;Karga saltatu
 TXT_PAUSE_GAME;Pausar juego;Pause game;Jokoa pausatu
+TXT_INTERACT;Interactuar;Interact;Eraginarazi
 TXT_PRESS_A_KEY;Pulsa una tecla;Press a key;Sakatu tekla bat
+TXT_PRESS_INTERACT;Pulsa E;Press E;Sakatu E
 TXT_EUSKARA;Euskara;;
 TXT_CASTELLANO;Castellano;;
 TXT_ENGLISH;English;;

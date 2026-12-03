@@ -40,6 +40,7 @@ typedef struct CanvasWidget {
 
 CanvasTransform canvas_get_transform(void);
 Vector2 canvas_mouse(CanvasTransform transform);
+Vector2 canvas_from_screen(Vector2 screen, CanvasTransform transform);
 Rectangle canvas_to_screen(Rectangle area, CanvasTransform transform);
 void canvas_draw_texture(TextureId id, Rectangle area, CanvasTransform transform);
 int canvas_draw_elements(const CanvasElement *elements, int count, Vector2 mouse_canvas, CanvasTransform transform);

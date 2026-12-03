@@ -139,6 +139,17 @@ void game_load_draw(void (*set_menu)(void)){
     }
 }
 
+//The prompt floats above the player's head, in canvas coordinates
+void game_interact_hint_draw(const Entity *player, Camera2D *camera){
+    CanvasTransform transform = canvas_get_transform();
+
+    Vector2 head_world = {player->x, player->y - player->hb_h};
+    Vector2 head_canvas = canvas_from_screen(GetWorldToScreen2D(head_world, *camera), transform);
+
+    Rectangle hint_area = {head_canvas.x - 50.0f, head_canvas.y - 60.0f, 200.0f, 40.0f};
+    text_draw(text_get(TXT_PRESS_INTERACT), TEXT_LABEL, hint_area, transform);
+}
+
 void game_draw(const Entity *entities, int count, bool debug, Camera2D *camera, const Map *map){
     Rectangle view = camera_visible_rect(*camera);
 
@@ -284,6 +295,7 @@ static void settings_controls_draw(Vector2 mouse_canvas, CanvasTransform transfo
         [7] = {{1014.0f, 380.0f, 260.0f, 40.0f}, TXT_FULLSCREEN,   TEXT_LABEL},
         [8] = {{1014.0f, 448.0f, 260.0f, 40.0f}, TXT_SKIP_LOADING, TEXT_LABEL},
         [9] = {{1014.0f, 516.0f, 260.0f, 40.0f}, TXT_PAUSE_GAME,   TEXT_LABEL},
+        [10] = {{1014.0f, 584.0f, 260.0f, 40.0f}, TXT_INTERACT,    TEXT_LABEL},
     };
 
     static const CanvasWidget UIWidgets[] = {
@@ -294,6 +306,7 @@ static void settings_controls_draw(Vector2 mouse_canvas, CanvasTransform transfo
         [4] = {WIDGET_KEY, {1294.0f, 376.0f, 130.0f, 48.0f}, SETTING_KEY_FULLSCREEN},
         [5] = {WIDGET_KEY, {1294.0f, 444.0f, 130.0f, 48.0f}, SETTING_KEY_SKIP_LOADING},
         [6] = {WIDGET_KEY, {1294.0f, 512.0f, 130.0f, 48.0f}, SETTING_KEY_PAUSE_GAME},
+        [7] = {WIDGET_KEY, {1294.0f, 580.0f, 130.0f, 48.0f}, SETTING_KEY_INTERACT},
     };
 
     canvas_draw_elements(UIElements, sizeof(UIElements) / sizeof(UIElements[0]), mouse_canvas, transform);

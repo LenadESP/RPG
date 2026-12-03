@@ -26,6 +26,7 @@ static const int default_values[SETTING_COUNT] = {
     [SETTING_KEY_FULLSCREEN]   = KEY_F11,
     [SETTING_KEY_SKIP_LOADING] = KEY_ENTER,
     [SETTING_KEY_PAUSE_GAME]   = KEY_ESCAPE,
+    [SETTING_KEY_INTERACT]     = KEY_E,
 };
 
 //How each setting is called in settings.conf
@@ -48,6 +49,7 @@ static const char *const setting_names[SETTING_COUNT] = {
     [SETTING_KEY_FULLSCREEN]   = "key_fullscreen",
     [SETTING_KEY_SKIP_LOADING] = "key_skip_loading",
     [SETTING_KEY_PAUSE_GAME]   = "key_pause_game",
+    [SETTING_KEY_INTERACT]     = "key_interact",
 };
 
 static int applied_values[SETTING_COUNT];

@@ -6,7 +6,7 @@
 
 static const char *music_paths[MUSIC_COUNT] = {
     [MUSIC_MENU] = "assets/Audio/Musics/5 - Peaceful.ogg",
-    [MUSIC_CAMINO] = "assets/Audio/Musics/33 - Calm Village.ogg"
+    [MUSIC_CAMINO_SUR] ="assets/Audio/Musics/33 - Calm Village.ogg"
 };
 
 typedef struct {

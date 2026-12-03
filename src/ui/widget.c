@@ -206,7 +206,7 @@ static void key_draw(const CanvasWidget *widget, Vector2 mouse_canvas, bool clic
     int key = settings_get_pending(widget->setting);
     bool repeated = false;
 
-    for (int other = SETTING_KEY_UP; other <= SETTING_KEY_PAUSE_GAME; other++) {
+    for (int other = SETTING_KEY_UP; other <= SETTING_KEY_INTERACT; other++) {
         if (other != (int)widget->setting && settings_get_pending(other) == key) {
             repeated = true;
         }
