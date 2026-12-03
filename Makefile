@@ -64,7 +64,7 @@ endif
 
 CC_WIN  := x86_64-w64-mingw32-gcc
 CF_WIN  := -I$(RAYLIB_WIN)/include
-LIB_WIN := -L$(RAYLIB_WIN)/lib -lraylib -lopengl32 -lgdi32 -lwinmm \
+LIB_WIN := -L$(RAYLIB_WIN)/lib -lraylib -lopengl32 -lgdi32 -lwinmm -lpsapi \
            -static -static-libgcc
 
 # ─── rules ───────────────────────────────────────────────────

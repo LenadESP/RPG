@@ -7,9 +7,11 @@
 #include "texture.h"
 #include "map.h"
 #include "sound.h"
+#include "music.h"
 #include "text.h"
 #include "settings.h"
 #include "canvas.h"
+#include "debug.h"
 
 #include "defines.h"
 
@@ -31,6 +33,9 @@ static void close_game(void);
 static double accumulator = 0.0;
 static double lastTime = 0.0;
 static bool shouldCloseGame = false;
+
+//Counts the game ticks, shown by the debug overlay
+static unsigned long long tick_count = 0;
 
 typedef enum {
         GAME_MENU,      
@@ -90,6 +95,7 @@ int main(void) {
     //Load all textures. This is where a loading screen would come in handy.
     texture_load_all();
     sound_load_all();
+    music_load_all();
     font_load();
     settings_init();
     map_load(&map, camino_sur_layers, sizeof(camino_sur_layers) / sizeof(camino_sur_layers[0]), 4, collision_path);
@@ -145,9 +151,12 @@ int main(void) {
         if(game_state == GAME_PLAYING){
             while (accumulator >= TICK_DURATION) {
                 player_update(player, player_input, TICK_DURATION, entities, MAX_ENTITIES, &map);
+                tick_count++;
                 accumulator -= TICK_DURATION;
             }
         }
+
+        music_update();
 
         //DRAWING LOGIC
         //Careful with the order: It's layered
@@ -184,13 +193,14 @@ int main(void) {
             }
         }   
 
-        //player position for spawn point lmfao
-        DrawText(TextFormat("X: %.2f", entities[0].x), 10, 10, 20, BLACK);
-        DrawText(TextFormat("Y: %.2f", entities[0].y), 10, 34, 20, BLACK);
-
         //Brightness: a black veil over everything
         float brightness = MIN_BRIGHTNESS + (1.0f - MIN_BRIGHTNESS) * settings_get(SETTING_BRIGHTNESS) / 100.0f;
         DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 1.0f - brightness));
+
+        //Debug overlay goes last, on top of everything
+        if (debug) {
+            debug_draw(player, tick_count);
+        }
 
         EndDrawing();
     }
@@ -202,6 +212,7 @@ int main(void) {
 void game_shutdown(void){
     texture_unload_all();
     sound_unload_all();
+    music_unload_all();
     font_unload();
 
     CloseAudioDevice();
@@ -216,16 +227,21 @@ void set_playing(void){
     lastTime = GetTime();
     accumulator = 0;
     game_state = GAME_PLAYING;
+    music_play(MUSIC_CAMINO, MUSIC_FADE_SECONDS);
+    music_duck(false);
 }
 void set_paused(void){
     lastTime = GetTime();
     accumulator = 0;
     game_state = GAME_PAUSED;
+    music_duck(true);
 }
 void set_menu(void){
     lastTime = GetTime();
     accumulator = 0;
     game_state = GAME_MENU;
+    music_play(MUSIC_MENU, MUSIC_FADE_SECONDS);
+    music_duck(false);
 }
 void open_settings(void){
     //Whatever was left unapplied last time is thrown away

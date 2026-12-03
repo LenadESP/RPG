@@ -50,4 +50,11 @@
 //TAKEN FROM ----- MAIN.C (brightness) -----
 #define MIN_BRIGHTNESS 0.2f //0% in the menu is this much for real, so the screen never goes black
 
+//TAKEN FROM ----- MUSIC.C -----
+#define MUSIC_FADE_SECONDS 1.0f
+#define MUSIC_DUCK_VOLUME 0.3f
+
+//TAKEN FROM ----- VOLUME.C -----
+#define MIN_VOLUME_DB -40.0f
+
 #endif

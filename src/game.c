@@ -147,16 +147,22 @@ void game_draw(const Entity *entities, int count, bool debug, Camera2D *camera, 
         if (!entities[i].active) continue;
 
         entity_draw(&entities[i]);
-
-        //Drawing the hitbox
-        if(debug){
-            DrawRectangleLinesEx(collision_rect(&entities[i]), 1, YELLOW);
-        }
     }
 
     //Draw the player last
     if(entities[0].active){
         entity_draw(&entities[0]);
+    }
+
+    //Hitboxes go over the sprites, the player's included
+    if(debug){
+        for (int i = 0; i < count; i++) {
+            if (!entities[i].active) {
+                continue;
+            }
+
+            DrawRectangleLinesEx(collision_rect(&entities[i]), 1, YELLOW);
+        }
     }
 
     map_draw(map, map->layer_cut, map->layer_amount);
