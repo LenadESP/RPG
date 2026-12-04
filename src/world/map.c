@@ -139,9 +139,22 @@ void map_draw(const Map *map, int first, int end_layer, Rectangle view){
     }
 }
 
-//Debug only: the collision cells drawn see-through over the map
+//Debug only: every solid cell filled in see-through red, the whole cell, the same way map_is_solid sees it
 void map_draw_collision(const Map *map, Rectangle view){
-    draw_tiles(map, map->collision, TEX_TILESET_COLLISIONS, view, Fade(WHITE, 0.4f));
+    int first_x, last_x, first_y, last_y;
+    axis_tile_range(view.x, view.width, map->width, &first_x, &last_x);
+    axis_tile_range(view.y, view.height, map->height, &first_y, &last_y);
+
+    for (int y = first_y; y <= last_y; y++) {
+        for (int x = first_x; x <= last_x; x++) {
+            if (map->collision[y * map->width + x] < 0) {
+                continue;
+            }
+
+            Rectangle cell = {(float)(x * TILE_SIZE), (float)(y * TILE_SIZE), (float)TILE_SIZE, (float)TILE_SIZE};
+            DrawRectangleRec(cell, Fade(RED, DEBUG_FILL_ALPHA));
+        }
+    }
 }
 
 /* Anything outside the map counts as solid, so the player cannot walk

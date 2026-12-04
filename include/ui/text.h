@@ -63,6 +63,12 @@ typedef enum {
     TXT_CASTELLANO,
     TXT_ENGLISH,
 
+    //Debug legend
+    TXT_DEBUG_LEGEND_EXIT,
+    TXT_DEBUG_LEGEND_INTERACT,
+    TXT_DEBUG_LEGEND_HITBOX,
+    TXT_DEBUG_LEGEND_COLLISION,
+
     TXT_COUNT
 } TextId;
 
@@ -77,6 +83,7 @@ typedef enum {
     TEXT_MUTED,
     TEXT_CONFLICT,
     TEXT_DIALOGUE,
+    TEXT_NAMETAG,
     TEXT_STYLE_COUNT
 } TextStyle;
 

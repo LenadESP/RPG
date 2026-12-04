@@ -1,0 +1,2 @@
+// the .exe icon. the path is relative to this file. see "make win" in the Makefile
+1 ICON "icon.ico"

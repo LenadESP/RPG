@@ -7,6 +7,10 @@
 #define FRAME_RATE 60
 #define MAX_FRAMETIME 0.25
 #define MAX_ENTITIES 256
+#define MAX_NPCS 16 //the npcs of a level take the entity slots right after the player
+#define NPC_IDLE_FPS 2.0f
+#define NPC_NAME_WIDTH 300.0f //the box of the name over an npc's head, in canvas pixels
+#define NPC_NAME_HEIGHT 32.0f
 
 //TAKEN FROM ----- PLAYER.C -----
 #define MAX_HEALTH 100
@@ -59,6 +63,9 @@
 
 //INTERACT: how far past the player's box an interactable still counts as close enough
 #define INTERACT_REACH (TILE_SIZE / 2)
+
+//DEBUG: every coloured area of debug mode is filled this see-through, with no border. The hitboxes are only a yellow border
+#define DEBUG_FILL_ALPHA 0.3f
 
 //TAKEN FROM ----- CONVERSATION.C -----
 #define CONVERSATION_TEXT_MAX 256

@@ -1,6 +1,8 @@
 #include "level_camino_sur.h"
 #include "level_valdoria_plaza.h"
 
+#include <stddef.h>
+
 static const LayerDef camino_sur_layers[] = {
     { "assets/Maps/camino_sur/camino_sur_Ground.csv", TEX_TILESET_FLOOR        },
     { "assets/Maps/camino_sur/camino_sur_Decor.csv",  TEX_TILESET_FLOOR_DETAIL },
@@ -15,18 +17,20 @@ static const char *const camino_sur_sign_keys[] = {
 };
 
 static const ConversationDef camino_sur_sign = {
-    camino_sur_sign_keys,
-    sizeof(camino_sur_sign_keys) / sizeof(camino_sur_sign_keys[0]),
+    .keys = camino_sur_sign_keys,
+    .line_count = sizeof(camino_sur_sign_keys) / sizeof(camino_sur_sign_keys[0]),
+    .speakers = NULL,
 };
 
-//Test sign: the Props tile 32 at column 23, row 47 (solid, collision tile 4)
+//Test sign: the Props tile 32 at column 23, row 47 (solid, collision tile 4).
+//Its area is that tile plus one tile on every side, so it reaches the ground the player can walk on
 static const Interactable camino_sur_interactables[] = {
-    { {368.0f, 752.0f, 16.0f, 16.0f}, &camino_sur_sign },
+    { {352.0f, 736.0f, 48.0f, 48.0f}, &camino_sur_sign },
 };
 
-//North edge, the road at tiles 19..21 of row 0, plus 2 tiles on each side
+//North edge, the road at tiles 19..21 of row 0, plus 3 tiles on each side. Lands at Valdoria's south entrance
 static const LevelExit camino_sur_exits[] = {
-    { {272.0f, 0.0f, 112.0f, 16.0f}, &LEVEL_VALDORIA_PLAZA },
+    { {256.0f, 0.0f, 144.0f, 16.0f}, &LEVEL_VALDORIA_PLAZA, 720.0f, 1380.0f },
 };
 
 const LevelDef LEVEL_CAMINO_SUR = {

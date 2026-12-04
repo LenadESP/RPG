@@ -13,10 +13,12 @@
 //With autoread on, a complete line moves on by itself after a wait that follows the text speed, but the last line waits for E.
 //The button in the corner of the box turns autoread on and off, and it is the same setting as in Settings.
 
-//What a conversation says: one text key per line, in order
+//What a conversation says: one text key per line, in order.
+//speakers has one text key per line too, for the name shown over the box. NULL (a sign) shows no name
 typedef struct ConversationDef {
     const char *const *keys;
     int line_count;
+    const char *const *speakers;
 } ConversationDef;
 
 typedef struct Conversation {

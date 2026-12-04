@@ -2,6 +2,7 @@
 .vscode
 .obsidian
 /build
+/sign
 tiled.AppImage
 maps
 

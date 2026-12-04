@@ -36,7 +36,7 @@ TXT_UP;Arriba;Up;Gora
 TXT_DOWN;Abajo;Down;Behera
 TXT_LEFT;Izquierda;Left;Ezkerra
 TXT_RIGHT;Derecha;Right;Eskuinera
-TXT_SKIP_LOADING;Saltar carga;Skip loading;Karga saltatu
+TXT_SKIP_LOADING;Saltar;Skip;Salto
 TXT_PAUSE_GAME;Pausar juego;Pause game;Jokoa pausatu
 TXT_INTERACT;Interactuar;Interact;Eraginarazi
 TXT_PRESS_A_KEY;Pulsa una tecla;Press a key;Sakatu tekla bat
@@ -44,3 +44,7 @@ TXT_PRESS_INTERACT;Pulsa E;Press E;Sakatu E
 TXT_EUSKARA;Euskara;Euskara;Euskara
 TXT_CASTELLANO;Español;Español;Español
 TXT_ENGLISH;English;English;English
+TXT_DEBUG_LEGEND_EXIT;Cambio de nivel;Level change;Maila aldaketa
+TXT_DEBUG_LEGEND_INTERACT;Carteles y NPCs;Signs and NPCs;Seinaleak eta NPCak
+TXT_DEBUG_LEGEND_HITBOX;Hitboxes;Hitboxes;Hitboxak
+TXT_DEBUG_LEGEND_COLLISION;Colisión del mapa;Map collision;Mapako talka

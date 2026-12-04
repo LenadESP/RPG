@@ -75,7 +75,7 @@ int main(void) {
 
     //Start window
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_MAXIMIZED);
-    InitWindow(1280, 720, "RPG Game!"); //16:9
+    InitWindow(1280, 720, "El Último Habitante"); //16:9
     InitAudioDevice();
     SetExitKey(KEY_NULL);
     SetTargetFPS(FRAME_RATE);
@@ -90,7 +90,7 @@ int main(void) {
     font_load();
     text_init();
     settings_init();
-    level_start(&level, player);
+    level_start(&level, entities, MAX_ENTITIES);
 
     //Reset timer
     last_time = GetTime();
@@ -160,6 +160,12 @@ int main(void) {
             }
         }
 
+        //Pause and skip close the whole conversation. After the pause above, so this Esc does not also pause
+        if (game_state == GAME_CONVERSATION && (ui_input.pause_game || ui_input.skip_loading)) {
+            conversation_end(&level.conversation);
+            set_playing();
+        }
+
         double currentTime = GetTime();
         double delta = currentTime - last_time;
 
@@ -177,7 +183,7 @@ int main(void) {
                 accumulator -= tick_duration;
             }
 
-            level_update(&level, player);
+            level_update(&level, entities, MAX_ENTITIES);
 
             for (int i = 0; i < MAX_ENTITIES; i++) {
                 if (entities[i].active) {
@@ -209,6 +215,7 @@ int main(void) {
 
             case GAME_PLAYING: {
                 game_draw(entities, MAX_ENTITIES, debug, &camera, &level.map);
+                level_draw_npc_names(&level, &camera);
 
                 if (level_interactable_at(&level, level_interact_reach(player)) != NULL){
                     game_interact_hint_draw(player, &camera);
@@ -220,6 +227,7 @@ int main(void) {
 
             case GAME_CONVERSATION: {
                 game_draw(entities, MAX_ENTITIES, debug, &camera, &level.map);
+                level_draw_npc_names(&level, &camera);
                 conversation_draw(&level.conversation, canvas_get_transform());
                 break;
             }
@@ -245,6 +253,16 @@ int main(void) {
 
         //Debug overlay goes last, on top of everything
         if (debug) {
+            bool world_on_screen = game_state == GAME_PLAYING || game_state == GAME_CONVERSATION || game_state == GAME_PAUSED;
+
+            if (game_state == GAME_SETTINGS && state_before_settings == GAME_PAUSED) {
+                world_on_screen = true;
+            }
+
+            if (world_on_screen) {
+                level_draw_debug(&level, &camera);
+            }
+
             debug_draw(player, tick_count);
         }
 

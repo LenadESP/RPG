@@ -33,6 +33,9 @@ static const float autoread_waits[] = {
 //Small button in the top right corner of the box, straddling its top edge
 static const Rectangle autoread_button_area = {1368.0f, 648.0f, 120.0f, 44.0f};
 
+//The name of who speaks, in the top left corner, straddling the top edge like the button
+static const Rectangle speaker_area = {184.0f, 648.0f, 240.0f, 44.0f};
+
 static bool has_next_line(const Conversation *conversation){
     return conversation->line + 1 < conversation->def->line_count;
 }
@@ -169,6 +172,28 @@ void conversation_end(Conversation *conversation){
     conversation->active = false;
 }
 
+//Nothing is drawn when the line has no speaker or its name is empty
+static void draw_speaker(const Conversation *conversation, CanvasTransform transform){
+    if (conversation->def->speakers == NULL) {
+        return;
+    }
+
+    const char *speaker_key = conversation->def->speakers[conversation->line];
+
+    if (speaker_key == NULL) {
+        return;
+    }
+
+    const char *speaker = text_bank_get(conversation->bank, speaker_key);
+
+    if (speaker[0] == '\0') {
+        return;
+    }
+
+    canvas_draw_texture(TEX_MAINMENU_NBUTTON, speaker_area, transform);
+    text_draw(speaker, TEXT_TOGGLE, speaker_area, transform);
+}
+
 void conversation_draw(const Conversation *conversation, CanvasTransform transform){
     if(!conversation->active){
         return;
@@ -182,6 +207,8 @@ void conversation_draw(const Conversation *conversation, CanvasTransform transfo
 
     DrawTextureNPatch(frame, frame_info, canvas_to_screen(conversation_box, transform), (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
     text_draw(conversation->shown_text, TEXT_DIALOGUE, conversation_text_area, transform);
+
+    draw_speaker(conversation, transform);
 
     //With autoread on, the button stays in its hover look even without the mouse on it
     TextureId autoread_texture = TEX_MAINMENU_NBUTTON;

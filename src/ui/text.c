@@ -69,6 +69,10 @@ static const char *text_keys[TXT_COUNT] = {
     [TXT_EUSKARA] = "TXT_EUSKARA",
     [TXT_CASTELLANO] = "TXT_CASTELLANO",
     [TXT_ENGLISH] = "TXT_ENGLISH",
+    [TXT_DEBUG_LEGEND_EXIT] = "TXT_DEBUG_LEGEND_EXIT",
+    [TXT_DEBUG_LEGEND_INTERACT] = "TXT_DEBUG_LEGEND_INTERACT",
+    [TXT_DEBUG_LEGEND_HITBOX] = "TXT_DEBUG_LEGEND_HITBOX",
+    [TXT_DEBUG_LEGEND_COLLISION] = "TXT_DEBUG_LEGEND_COLLISION",
 };
 
 static char text_strings[TXT_COUNT][LANG_COUNT][UI_TEXT_MAX_LENGTH];
@@ -88,7 +92,7 @@ typedef struct {
     Color color;
 } TextStyleDef;
 
-//Buttons and tabs get an outline, dialogue gets no effect, everything else a shadow. Not centered means left aligned
+//Buttons, tabs and npc names get an outline, dialogue gets no effect, everything else a shadow. Not centered means left aligned
 static const TextStyleDef text_style_defs[TEXT_STYLE_COUNT] = {
     [TEXT_BUTTON]   = {48.0f, true,  TEXT_EFFECT_OUTLINE, COLOR_CREAM},
     [TEXT_TOGGLE]   = {28.0f, true,  TEXT_EFFECT_OUTLINE, COLOR_GOLD},
@@ -100,6 +104,7 @@ static const TextStyleDef text_style_defs[TEXT_STYLE_COUNT] = {
     [TEXT_MUTED]    = {32.0f, false, TEXT_EFFECT_SHADOW,  COLOR_FADED_BROWN},
     [TEXT_CONFLICT] = {32.0f, true,  TEXT_EFFECT_SHADOW,  COLOR_CLASH_RED},
     [TEXT_DIALOGUE] = {32.0f, false, TEXT_EFFECT_NONE,    COLOR_INK_BROWN},
+    [TEXT_NAMETAG]  = {24.0f, true,  TEXT_EFFECT_OUTLINE, COLOR_CREAM},
 };
 
 //Used for both the outline and the shadow
