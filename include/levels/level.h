@@ -10,9 +10,13 @@
 #include "raylib.h"
 
 //Something the player can talk to by pressing interact while standing in its area
+//marker is the point of the world where the bottom of its yellow "!" sits: on top of the thing itself, not of the area around it.
+//conversation_when_clues_found replaces conversation once the three clues of the act are found, NULL for none
 typedef struct Interactable {
     Rectangle area;
+    Vector2 marker;
     const ConversationDef *conversation;
+    const ConversationDef *conversation_when_clues_found;
 } Interactable;
 
 //Where a character of the level stands, how it looks and what it says when the player talks to it.
@@ -76,6 +80,13 @@ typedef struct Level {
     Npc npcs[MAX_NPCS];
     int npc_count;
     Conversation conversation;
+    bool clue_bakery;
+    bool clue_school;
+    bool clue_well;
+    bool act_ending;
+    //The conversations opened so far in the act, from any level: their "!" turns grey
+    const ConversationDef *seen[MAX_SEEN_CONVERSATIONS];
+    int seen_count;
     const LevelExit *exits;
     int exit_count;
     LevelFade fade;
@@ -95,8 +106,13 @@ void level_update(Level *level, Entity *entities, int count);
 //The names over the heads of the npcs that have one. Draw it after the game and before any box or veil
 void level_draw_npc_names(Level *level, Camera2D *camera);
 
-//The black veil of a level change, drawn over the game
-void level_draw_transition(const Level *level);
+//A "!" going up and down over everything the player can talk to: on the marker of each interactable and over each npc's head.
+//Yellow until its conversation has been opened once, grey after. Nothing for the ruins while they wait for the clues,
+//and nothing at all once the act is ending. Draw it with the npc names
+void level_draw_markers(Level *level, Camera2D *camera);
+
+//The black veil of a level change, drawn over the game. At the end of the act it stays black with "to be continued" over it
+void level_draw_transition(Level *level);
 
 //Debug only: the exits in green, the areas where the player can talk in blue, and a legend of every debug colour in the top right corner
 void level_draw_debug(const Level *level, Camera2D *camera);
@@ -104,8 +120,17 @@ void level_draw_debug(const Level *level, Camera2D *camera);
 //True while the level is changing: the player should not move
 bool level_busy(const Level *level);
 
+//True once the end of the act has faded fully to black: the game is over and waits to go back to the menu
+bool level_act_finished(const Level *level);
+
 //The conversation of the first interactable or npc the box touches, or NULL when it touches none
 const ConversationDef *level_interactable_at(const Level *level, Rectangle box);
+
+//Call it when a conversation starts: marks its clue as found, or marks the end of the act for its last scene
+void level_talk(Level *level, const ConversationDef *conversation);
+
+//Call it when a conversation ends: after the last scene of the act the bell rings and the game fades to black and stays there
+void level_conversation_ended(Level *level);
 
 //The player's box grown by INTERACT_REACH on every side: where an interactable counts as close
 Rectangle level_interact_reach(const Entity *player);

@@ -1,10 +1,46 @@
 key;es;en;eu
 VALDORIA_PLAZA_SPEAKER_AREN;Aren;Aren;Aren
 VALDORIA_PLAZA_SPEAKER_ELARA;Elara;Elara;Elara
+VALDORIA_PLAZA_SPEAKER_VOICE;Una voz;A voice;Ahots bat
+VALDORIA_PLAZA_SPEAKER_OTHER_VOICE;Otra voz;Another voice;Beste ahots bat
 VALDORIA_PLAZA_NPC_ELARA_NAME;Elara;Elara;Elara
-VALDORIA_PLAZA_WELL_1;¿Dónde está la gente del pueblo?;Where are the people of the village?;Non dago herriko jendea?
-VALDORIA_PLAZA_WELL_2;Haces la pregunta equivocada.;You are asking the wrong question.;Galdera okerra egiten ari zara.
-VALDORIA_PLAZA_WELL_3;Entonces dime cuál es la correcta.;Then tell me which one is right.;Orduan esadazu zein den zuzena.
-VALDORIA_PLAZA_WELL_4;No preguntes dónde están. Pregunta cuándo estuvieron.;Do not ask where they are. Ask when they were.;Ez galdetu non dauden. Galdetu noiz egon ziren.
-VALDORIA_PLAZA_WELL_5;¿Nos conocemos?;Do we know each other?;Ezagutzen dugu elkar?
-VALDORIA_PLAZA_WELL_6;Te conocí antes de que aprendieras a olvidar.;I knew you before you learned to forget.;Ahazten ikasi aurretik ezagutu zintudan.
+VALDORIA_PLAZA_WELL_1;¿Dónde está la gente del pueblo?;Where are the people of this village?;Non dago herriko jendea?
+VALDORIA_PLAZA_WELL_2;Haces la pregunta equivocada.;You're asking the wrong question.;Galdera okerra ein dezu.
+VALDORIA_PLAZA_WELL_3;Entonces dime cuál es la correcta.;Then tell me the right one.;Orduan, zein da galdera zuzena?
+VALDORIA_PLAZA_WELL_4;No preguntes dónde están. Pregunta cuándo estuvieron.;Don't ask where they are. Ask when they were.;Ez galdetu non dauden. Galdetu noiz egon ziren.
+VALDORIA_PLAZA_WELL_5;¿Nos conocemos?;Do we know each other?;Ezagutzen al dugu elkar?
+VALDORIA_PLAZA_WELL_6;Sí, te conozco. Te conocí antes de que aprendieras a olvidar.;Yes, I know you. I knew you before you learned to forget.;Ezagutzen zaitut. Baina, zuk ezagutzen didazu jada?
+VALDORIA_PLAZA_WELL_7;¿Qué le pasó a Valdoria?;What happened to Valdoria?;Zer gertatu zaio Valdoriari?
+VALDORIA_PLAZA_WELL_8;Nadie la abandonó. Valdoria se quedó esperando.;No one abandoned it. Valdoria stayed, waiting.;Inor ez zan joan. Herria zai geratu zan.
+VALDORIA_PLAZA_WELL_9;Mira las casas. Todo sigue preparado para mañana.;Look at the houses. Everything is still ready for tomorrow.;Beittu etxeei. Dena prest dago biharko.
+VALDORIA_PLAZA_BAKERY_1;La panadería está abierta. En el horno aún quedan brasas encendidas.;The bakery is open. There are still live embers in the oven.;Okindegiko atea zabalik dago. Labean, txingarrak piztuta oraindik.
+VALDORIA_PLAZA_BAKERY_2;Sobre la mesa, una tarta a medio adornar y un diario abierto.;On the table, a half-decorated cake and an open diary.;Mahai gainean, erdizka apaindutako tarta bat eta egunkari bat zabalik.
+VALDORIA_PLAZA_BAKERY_3;"Mañana vendrán las familias de la Linde. Tiene que haber pan para todos.";"Tomorrow the families of the Linde will come. There must be bread for everyone.";"Bihar Lindeko familiak etorriko dira. Ez dakiola inori ogirik falta."
+VALDORIA_PLAZA_BAKERY_4;La fecha de la página es de hace cuarenta y siete años.;The date on the page is forty-seven years old.;Orriko data duela berrogeita zazpi urtekoa da.
+VALDORIA_PLAZA_BAKERY_5;Las brasas siguen vivas. ¿Quién ha encendido este horno?;The embers are still alive. Who lit this oven?;Txingarrak bizirik daude. Nork piztu du labea?
+VALDORIA_PLAZA_SCHOOL_1;En la pared de la escuela cuelga un dibujo infantil.;A child's drawing hangs on the school wall.;Eskolako horman haur batek egindako marrazki bat dago.
+VALDORIA_PLAZA_SCHOOL_2;El campanario entero, con su campana, y dos niños delante.;The bell tower whole, bell and all, with two children in front of it.;Kanpai-dorrea osorik, kanpai eta guzti, eta bi haur aurrean.
+VALDORIA_PLAZA_SCHOOL_3;Debajo de uno pone "Nilo". Al otro le han borrado la cara.;Under one it says "Nilo". The other one's face has been rubbed out.;Batek "Nilo" du azpian idatzita. Besteari aurpegia ezabatu diote.
+VALDORIA_PLAZA_SCHOOL_4;Nilo. Conozco ese nombre. ¿Por qué han borrado al otro?;Nilo. I know that name. Why did they rub out the other one?;Nilo. Izen hori ezaguna egiten zait. Zergatik ezabatu dute bestea?
+VALDORIA_PLAZA_SCHOOL_5;En el registro de clase, entre dos nombres, queda una línea en blanco.;In the class register, between two names, a line has been left blank.;Ikasleen zerrendan, bi izenen artean, lerro bat hutsik dago.
+VALDORIA_PLAZA_SCHOOL_6;Aren, te toca a ti.;Aren, it's your turn.;Aren, zuri tokatzen zaizu.
+VALDORIA_PLAZA_RUINS_LOCKED_1;Las ruinas del campanario. Entre las piedras no queda ni rastro de la campana.;The ruins of the bell tower. Not a trace of the bell is left among the stones.;Kanpai-dorrearen hondakinak. Harrien artean, kanpaiaren arrastorik ez.
+VALDORIA_PLAZA_RUINS_LOCKED_2;Bajo los escombros se adivina un hueco con forma de campana partida.;Under the rubble there is a hollow shaped like a broken bell.;Hondakinen azpian zulo bat dago, kanpai erdibitu baten itxurakoa.
+VALDORIA_PLAZA_RUINS_LOCKED_3;Tiene la forma de la pieza que llevo conmigo.;It has the shape of the piece I carry.;Nik daramadan piezaren itxura bera du.
+VALDORIA_PLAZA_RUINS_LOCKED_4;Antes de tocar nada, quiero entender qué pasó en este pueblo.;Before I touch anything, I want to understand what happened in this village.;Ezer ukitu baino lehen, herri honetan zer gertatu zen ulertu nahi dut.
+VALDORIA_PLAZA_RUINS_1;Bajo las piedras asoma un mecanismo de bronce con una campana partida grabada.;Beneath the stones lies a bronze mechanism engraved with a broken bell.;Harrien azpian brontzezko mekanismo bat dago, kanpai erdibitu bat grabatuta.
+VALDORIA_PLAZA_RUINS_2;Es el mismo símbolo que el de mi pieza.;It's the same symbol as on my piece.;Nire piezako ikur bera da.
+VALDORIA_PLAZA_RUINS_3;Al acercarla se oyen dos voces de niño, muy cerca y muy lejos a la vez.;As he brings it close, two children's voices sound, very near and very far at once.;Pieza hurbiltzean, bi haur-ahots entzuten dira, oso gertu eta urrun aldi berean.
+VALDORIA_PLAZA_RUINS_4;¡En la fiesta la toco yo!;I'm ringing it at the festival!;Jaian nik joko dut!
+VALDORIA_PLAZA_RUINS_5;¡Siempre dices lo mismo! Mañana me toca a mí.;You always say that! Tomorrow it's my turn.;Beti berdin! Bihar neuri tokatzen zait.
+VALDORIA_PLAZA_RUINS_6;Cuando las voces se apagan, Elara está junto a Aren. Nadie la ha oído llegar.;When the voices fade, Elara is standing beside Aren. No one heard her come.;Ahotsak isildu direnean, Elara Arenen ondoan dago. Inork ez du entzun etortzen.
+VALDORIA_PLAZA_RUINS_7;Eran Aren y Nilo. Cada año se peleaban por tocar la campana.;They were Aren and Nilo. Every year they fought over who would ring the bell.;Aren eta Nilo ziran. Urtero liskarrean ibiltzen ziran, nork joko zuen kanpaia.
+VALDORIA_PLAZA_RUINS_8;Aren es mi nombre. ¿Qué le pasó a Nilo? ¿Qué le pasó a este pueblo?;Aren is my name. What happened to Nilo? What happened to this village?;Aren ni naiz. Zer gertatu zitzaion Nilori? Eta herri honi?
+VALDORIA_PLAZA_RUINS_9;Todavía no. Antes tienes que ver esto.;Not yet. First you need to see this.;Oindio ez. Lehenago, beittu honi.
+VALDORIA_PLAZA_RUINS_10;Elara despliega un mapa antiguo. Alrededor de Valdoria hay otros pueblos tachados.;Elara unfolds an old map. Around Valdoria, other villages have been crossed out.;Elarak mapa zahar bat zabaltzen du. Valdoria inguruko herriak marratuta daude.
+VALDORIA_PLAZA_RUINS_11;Cuando suene la campana, el camino del norte volverá a estar ahí. Síguelo.;When the bell rings, the north road will be there again. Follow it.;Kanpaiak jotzen dunean, iparraldeko bidea itzuliko da. Jarraitu hari.
+VALDORIA_PLAZA_RUINS_12;Lo que ocurrió aquí no terminó en Valdoria.;What happened here did not end in Valdoria.;Hemen gertatu zena ez zen Valdorian bukatu.
+VALDORIA_PLAZA_RIVER_SIGN_1;Un cartel junto al puente: "VALDORIA".;A sign by the bridge: "VALDORIA".;Zubi ondoko kartelak dio: "VALDORIA".
+VALDORIA_PLAZA_PLAZA_SIGN_1;Un aviso clavado en el cartel: "Fiesta de la campana, mañana al atardecer".;A notice nailed to the sign: "Bell festival, tomorrow at dusk".;Kartelean iltzatutako ohar bat: "Kanpaiaren jaia, bihar ilunabarrean".
+VALDORIA_PLAZA_ENTRANCE_SIGN_1;"Bienvenidos a Valdoria". Debajo, alguien ha tallado una campana pequeña.;"Welcome to Valdoria". Beneath it, someone has carved a small bell.;"Ongi etorri Valdoriara". Azpian, norbaitek kanpai txiki bat zizelkatu du.
+VALDORIA_PLAZA_TO_BE_CONTINUED;Continuará;To be continued;Jarraituko du

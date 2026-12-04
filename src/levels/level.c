@@ -5,9 +5,12 @@
 #include "camera.h"
 #include "canvas.h"
 #include "text.h"
+#include "sound.h"
+#include "texture.h"
 #include "defines.h"
 
 #include <stddef.h>
+#include <math.h>
 
 //The debug legend, in canvas units, hanging from the top right corner of the window
 #define DEBUG_LEGEND_MARGIN 16.0f
@@ -103,6 +106,17 @@ void level_start(Level *level, Entity *entities, int count){
     const LevelDef *def = &LEVEL_CAMINO_SUR;
     Entity *player = &entities[0];
 
+    level->clue_bakery = false;
+    level->clue_school = false;
+    level->clue_well = false;
+    level->act_ending = false;
+    level->seen_count = 0;
+
+    //Starting again after the end of the act, the veil is still black and must go
+    level->fade = LEVEL_FADE_NONE;
+    level->fade_alpha = 0.0f;
+    level->next = NULL;
+
     level_load(level, def);
     place_npcs(level, entities, count);
 
@@ -151,6 +165,12 @@ void level_update(Level *level, Entity *entities, int count){
 
         if (level->fade_alpha >= 1.0f) {
             level->fade_alpha = 1.0f;
+
+            //No level after the act's last scene: the veil stays black
+            if (level->next == NULL) {
+                return;
+            }
+
             change_level(level, entities, count);
             level->fade = LEVEL_FADE_IN;
         }
@@ -188,12 +208,18 @@ void level_draw_npc_names(Level *level, Camera2D *camera){
     }
 }
 
-void level_draw_transition(const Level *level){
+void level_draw_transition(Level *level){
     if (level->fade == LEVEL_FADE_NONE) {
         return;
     }
 
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, level->fade_alpha));
+
+    //Once the end of the act is fully black, "to be continued" in the middle of it
+    if (level_act_finished(level)) {
+        Rectangle whole_canvas = {0.0f, 0.0f, CANVAS_WIDTH, CANVAS_HEIGHT};
+        text_draw(text_bank_get(&level->text, "VALDORIA_PLAZA_TO_BE_CONTINUED"), TEXT_BUTTON, whole_canvas, canvas_get_transform());
+    }
 }
 
 static void draw_debug_legend_line(const char *text, Color color, float top_y, float left_x, CanvasTransform transform){
@@ -243,14 +269,72 @@ bool level_busy(const Level *level){
     return level->fade != LEVEL_FADE_NONE;
 }
 
+bool level_act_finished(const Level *level){
+    return level->act_ending && level->fade_alpha >= 1.0f;
+}
+
+static bool conversation_seen(const Level *level, const ConversationDef *conversation){
+    for (int i = 0; i < level->seen_count; i++) {
+        if (level->seen[i] == conversation) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void level_talk(Level *level, const ConversationDef *conversation){
+    if (conversation->clue == CLUE_BAKERY) {
+        level->clue_bakery = true;
+    } else if (conversation->clue == CLUE_SCHOOL) {
+        level->clue_school = true;
+    } else if (conversation->clue == CLUE_WELL) {
+        level->clue_well = true;
+    }
+
+    if (conversation->ends_act) {
+        level->act_ending = true;
+    }
+
+    //Remembered once, so its "!" turns grey
+    if (!conversation_seen(level, conversation) && level->seen_count < MAX_SEEN_CONVERSATIONS) {
+        level->seen[level->seen_count] = conversation;
+        level->seen_count++;
+    }
+}
+
+void level_conversation_ended(Level *level){
+    if (!level->act_ending) {
+        return;
+    }
+
+    play_sound(SOUND_BELL, BELL_SOUND_VOLUME);
+    level->fade = LEVEL_FADE_OUT;
+}
+
 Rectangle level_interact_reach(const Entity *player){
     return grow_by_reach(collision_rect(player));
 }
 
+static bool all_clues_found(const Level *level){
+    return level->clue_bakery && level->clue_school && level->clue_well;
+}
+
+//What talking to the interactable opens right now: its second conversation once the clues are found, if it has one
+static const ConversationDef *current_conversation(const Level *level, const Interactable *interactable){
+    if (interactable->conversation_when_clues_found != NULL && all_clues_found(level)) {
+        return interactable->conversation_when_clues_found;
+    }
+
+    return interactable->conversation;
+}
+
 const ConversationDef *level_interactable_at(const Level *level, Rectangle box){
     for (int i = 0; i < level->interactable_count; i++) {
-        if (CheckCollisionRecs(box, level->interactables[i].area)) {
-            return level->interactables[i].conversation;
+        const Interactable *interactable = &level->interactables[i];
+
+        if (CheckCollisionRecs(box, interactable->area)) {
+            return current_conversation(level, interactable);
         }
     }
 
@@ -261,4 +345,78 @@ const ConversationDef *level_interactable_at(const Level *level, Rectangle box){
     }
 
     return NULL;
+}
+
+//An interactable is locked while it waits for the clues (the ruins), and everything is locked once the act is ending
+static bool interactable_open(const Level *level, const Interactable *interactable){
+    if (level->act_ending) {
+        return false;
+    }
+
+    if (interactable->conversation_when_clues_found != NULL && !all_clues_found(level)) {
+        return false;
+    }
+
+    return true;
+}
+
+//The "!" emote sits with the middle of its bottom on the given point of the screen, at the camera's zoom, bobbing up and down.
+//Yellow until its conversation has been opened, grey after
+static void draw_marker(const Level *level, const ConversationDef *conversation, Vector2 bottom_screen, float zoom){
+    Texture2D emote = texture_get(TEX_UI_EMOTE_EXCLAMATION).texture;
+    float width = emote.width * zoom;
+    float height = emote.height * zoom;
+    float bob = MARKER_BOB_PIXELS * (0.5f + 0.5f * sinf((float)GetTime() * MARKER_BOB_SPEED)) * zoom;
+
+    Rectangle source = {0.0f, 0.0f, (float)emote.width, (float)emote.height};
+    Rectangle dest = {bottom_screen.x - width / 2.0f, bottom_screen.y - height - bob, width, height};
+
+    Color tint = YELLOW;
+
+    if (conversation_seen(level, conversation)) {
+        tint = GRAY;
+    }
+
+    DrawTexturePro(emote, source, dest, (Vector2){0.0f, 0.0f}, 0.0f, tint);
+}
+
+void level_draw_markers(Level *level, Camera2D *camera){
+    Rectangle view = camera_visible_rect(*camera);
+
+    //On the marker point of each interactable: on top of the sign, or over the door of a building.
+    //Taken from the world to the screen, so it follows the camera
+    for (int i = 0; i < level->interactable_count; i++) {
+        const Interactable *interactable = &level->interactables[i];
+
+        if (!interactable_open(level, interactable) || !CheckCollisionRecs(view, interactable->area)) {
+            continue;
+        }
+
+        Vector2 bottom_screen = GetWorldToScreen2D(interactable->marker, *camera);
+        draw_marker(level, current_conversation(level, interactable), bottom_screen, camera->zoom);
+    }
+
+    if (level->act_ending) {
+        return;
+    }
+
+    //Over the head of the npc, and over its name when it has one
+    float name_height_screen = NPC_NAME_HEIGHT * canvas_get_transform().scale;
+
+    for (int i = 0; i < level->npc_count; i++) {
+        Rectangle sprite = entity_sprite_rect(&level->npcs[i].entity);
+
+        if (!CheckCollisionRecs(view, sprite)) {
+            continue;
+        }
+
+        Vector2 head_world = {sprite.x + sprite.width / 2.0f, sprite.y};
+        Vector2 head_screen = GetWorldToScreen2D(head_world, *camera);
+
+        if (level->npcs[i].name_key != NULL) {
+            head_screen.y -= name_height_screen;
+        }
+
+        draw_marker(level, level->npcs[i].conversation, head_screen, camera->zoom);
+    }
 }

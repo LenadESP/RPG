@@ -23,6 +23,7 @@
 static void game_shutdown(void);
 
 //state functions
+static void start_game(void);
 static void set_playing(void);
 static void set_paused(void);
 static void set_menu(void);
@@ -58,13 +59,14 @@ static GameState state_before_settings = GAME_MENU;
 //The level being played: its map, its size in pixels and its music
 static Level level = {0};
 
+//The whole world: the player in slot 0, the level's npcs after it. Here so Play can start the act again
+static Entity entities[MAX_ENTITIES] = {0};
+
 int main(void) {
     PlayerInput player_input = {0};
     UIInput ui_input = {0};
 
     bool debug = false;
-
-    Entity entities[MAX_ENTITIES] = {0};
 
     entities[0] = player_init();
     Entity *player = &entities[0];
@@ -104,6 +106,16 @@ int main(void) {
             player_input = (PlayerInput){0};
             ui_input.pause_game = false;
             ui_input.interact = false;
+        }
+
+        //The end of the act: debug goes off, and Enter, Esc or Space go back to the menu, where Play starts again
+        if (game_state == GAME_PLAYING && level_act_finished(&level)) {
+            debug = false;
+            ui_input.debug_mode = false;
+
+            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_SPACE)) {
+                set_menu();
+            }
         }
 
         //While a key is being rebound, every key belongs to that
@@ -147,6 +159,7 @@ int main(void) {
                 const ConversationDef *conversation_def = level_interactable_at(&level, level_interact_reach(player));
 
                 if (conversation_def != NULL) {
+                    level_talk(&level, conversation_def);
                     conversation_start(&level.conversation, conversation_def, &level.text);
                     set_conversation();
                 }
@@ -155,6 +168,7 @@ int main(void) {
                 conversation_interact(&level.conversation);
 
                 if (!conversation_active(&level.conversation)) {
+                    level_conversation_ended(&level);
                     set_playing();
                 }
             }
@@ -163,6 +177,7 @@ int main(void) {
         //Pause and skip close the whole conversation. After the pause above, so this Esc does not also pause
         if (game_state == GAME_CONVERSATION && (ui_input.pause_game || ui_input.skip_loading)) {
             conversation_end(&level.conversation);
+            level_conversation_ended(&level);
             set_playing();
         }
 
@@ -209,13 +224,14 @@ int main(void) {
 
         switch (game_state) {
             case GAME_MENU: {
-                game_menu_draw(set_playing, open_settings, close_game);
+                game_menu_draw(start_game, open_settings, close_game);
                 break;
             }
 
             case GAME_PLAYING: {
                 game_draw(entities, MAX_ENTITIES, debug, &camera, &level.map);
                 level_draw_npc_names(&level, &camera);
+                level_draw_markers(&level, &camera);
 
                 if (level_interactable_at(&level, level_interact_reach(player)) != NULL){
                     game_interact_hint_draw(player, &camera);
@@ -285,6 +301,17 @@ void game_shutdown(void){
 
 void close_game(void){
     should_close_game = true;
+}
+
+//Play in the menu. After the end of the act it starts the act again from the beginning: clues, level and player
+void start_game(void){
+    if (level.act_ending) {
+        level_unload(&level);
+        entities[0] = player_init();
+        level_start(&level, entities, MAX_ENTITIES);
+    }
+
+    set_playing();
 }
 
 void set_playing(void){

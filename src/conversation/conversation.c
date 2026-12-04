@@ -1,6 +1,7 @@
 #include "conversation.h"
 #include "canvas.h"
 #include "text.h"
+#include "sound.h"
 
 #include "raylib.h"
 
@@ -87,6 +88,7 @@ static void show_line(Conversation *conversation){
     conversation->current_text = text_bank_get(conversation->bank, conversation->def->keys[conversation->line]);
     conversation->shown_bytes = 0;
     conversation->letters_to_reveal = 0.0f;
+    conversation->letters_since_sound = 0;
     conversation->wait_seconds = 0.0f;
     conversation->line_complete = false;
     build_shown_text(conversation);
@@ -103,6 +105,7 @@ void conversation_start(Conversation *conversation, const ConversationDef *def, 
     conversation->active = (def->line_count > 0);
 
     if(conversation->active){
+        play_sound(SOUND_DIALOGUE_OPEN, DIALOGUE_SOUND_VOLUME);
         show_line(conversation);
     }
 }
@@ -119,6 +122,7 @@ static void conversation_advance(Conversation *conversation){
         return;
     }
 
+    play_sound(SOUND_DIALOGUE_NEXT, DIALOGUE_SOUND_VOLUME);
     show_line(conversation);
 }
 
@@ -133,6 +137,13 @@ void conversation_update(Conversation *conversation, float delta_seconds, TextSp
         while (!conversation->line_complete && conversation->letters_to_reveal >= 1.0f) {
             conversation->letters_to_reveal -= 1.0f;
             reveal_next_letter(conversation);
+            conversation->letters_since_sound++;
+
+            //The typing sound, once every few letters so it does not turn into a buzz
+            if (conversation->letters_since_sound >= DIALOGUE_LETTERS_PER_SOUND) {
+                conversation->letters_since_sound = 0;
+                play_sound(SOUND_DIALOGUE_TEXT, DIALOGUE_TEXT_SOUND_VOLUME);
+            }
         }
 
     } else if (autoread && has_next_line(conversation)) {

@@ -60,6 +60,7 @@ static const TextureDef texture_defs[TEX_COUNT] = {
     [TEX_SETTINGS_ARROW_UP]           = {"assets/Menus/Settings/arrow_up.png", 11, 11, 0, 0, false},
 
     [TEX_UI_DIALOGUE_BOX]             = {"assets/Ui/Dialog/DialogueBoxSimple.png", 316, 60, 0, 0, false},
+    [TEX_UI_EMOTE_EXCLAMATION]        = {"assets/Ui/Emote/emote21.png", 14, 13, 0, 0, false},
 };
 
 static TextureAsset textures[TEX_COUNT];

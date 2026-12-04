@@ -11,6 +11,9 @@
 #define NPC_IDLE_FPS 2.0f
 #define NPC_NAME_WIDTH 300.0f //the box of the name over an npc's head, in canvas pixels
 #define NPC_NAME_HEIGHT 32.0f
+#define MARKER_BOB_PIXELS 3.0f //the "!" over what the player can talk to goes up and down this many world pixels
+#define MARKER_BOB_SPEED 4.0f //and this fast, in radians per second
+#define MAX_SEEN_CONVERSATIONS 64 //the conversations already opened in the act, for the grey "!"
 
 //TAKEN FROM ----- PLAYER.C -----
 #define MAX_HEALTH 100
@@ -78,5 +81,11 @@
 
 //TAKEN FROM ----- UI -----
 #define UI_SOUND_VOLUME 0.4f
+
+//SOUNDS OF THE STORY: the bell at the end of the act, and the conversation box opening, typing and moving on
+#define BELL_SOUND_VOLUME 0.8f
+#define DIALOGUE_SOUND_VOLUME 0.4f
+#define DIALOGUE_TEXT_SOUND_VOLUME 0.2f
+#define DIALOGUE_LETTERS_PER_SOUND 3 //the typing sound plays once every this many letters, not on each one
 
 #endif

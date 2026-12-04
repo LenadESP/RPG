@@ -1,4 +1,7 @@
 key;es;en;eu
-CAMINO_SUR_TEST;Texto de prueba del camino sur;Camino sur test text;Camino sur proba testua
-CAMINO_SUR_SIGN_1;Cartel de prueba: camino al sur;Test sign: the road south;Proba kartela: hego bidea
-CAMINO_SUR_SIGN_2;Pulsa E para seguir leyendo.;Press E to keep reading.;Sakatu E irakurtzen jarraitzeko.
+CAMINO_SUR_SPEAKER_AREN;Aren;Aren;Aren
+CAMINO_SUR_SIGN_1;Un cartel de madera nueva: "Valdoria, 2 km".;A sign of fresh wood: "Valdoria, 2 km".;Kartel berri-berria: "Valdoria, 2 km".
+CAMINO_SUR_SIGN_2;Si no me entretengo, llegaré antes de que anochezca.;If I don't dawdle, I'll get there before nightfall.;Bizkor ibiltzen banaiz, ilundu baino lehen iritsiko naiz.
+CAMINO_SUR_OLD_SIGN_1;Otro cartel: "Valdoria, 2 km".;Another sign: "Valdoria, 2 km".;Beste kartel bat: "Valdoria, 2 km".
+CAMINO_SUR_OLD_SIGN_2;Dice lo mismo que el anterior, pero la madera está gris y agrietada por los años.;It says the same as the last one, but the wood is grey and cracked with age.;Aurrekoak bezala dio, baina egurra grisa eta zartatuta dago, urteen poderioz.
+CAMINO_SUR_OLD_SIGN_3;¿Todavía dos kilómetros? Vaya kilómetros más largos se gastan por aquí.;Still two kilometres? They make their kilometres long around here.;Oindio bi kilometro? Hau da kilometro luzea, hau!
