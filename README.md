@@ -1,6 +1,6 @@
 # 2D rol-jokoa — programazio proiektua
 
-https://img.shields.io/badge/deprecated-blue
+![deprecated](https://img.shields.io/badge/deprecated-blue)
 
 > Rol-joko (RPG) bat, bi dimentsiotan, C lengoaian eta zerotik garatua.
 
